@@ -1,28 +1,21 @@
-@Vitalita.API_HostAddress = http://localhost:5240
+@host = http://localhost:5240
 
 ### OpenAPI document (Spanish)
-GET {{Vitalita.API_HostAddress}}/openapi/v1.json
+GET {{host}}/openapi/v1.json
 Accept: application/json
 Accept-Language: es
 
-### Unknown route: 404 ProblemDetails with "message", localized in Spanish
-GET {{Vitalita.API_HostAddress}}/api/v1/does-not-exist
-Accept: application/json
-Accept-Language: es
-Origin: http://localhost:5173
-
-### Same request in English (default culture)
-GET {{Vitalita.API_HostAddress}}/api/v1/does-not-exist
-Accept: application/json
+### Health check
+GET {{host}}/health
 
 ### CORS preflight from the Vite dev server
-OPTIONS {{Vitalita.API_HostAddress}}/api/v1/does-not-exist
+OPTIONS {{host}}/api/v1/plans
 Origin: http://localhost:5173
-Access-Control-Request-Method: PUT
+Access-Control-Request-Method: GET
 Access-Control-Request-Headers: authorization,content-type
 
 ### IAM: sign up (Caregiver by default). 201 + Location; 409 if the email exists; 400 if role=Admin
-POST {{Vitalita.API_HostAddress}}/api/v1/authentication/sign-up
+POST {{host}}/api/v1/authentication/sign-up
 Content-Type: application/json
 Accept-Language: es
 
@@ -33,7 +26,7 @@ Accept-Language: es
 }
 
 ### IAM: sign up as Admin is rejected with 400
-POST {{Vitalita.API_HostAddress}}/api/v1/authentication/sign-up
+POST {{host}}/api/v1/authentication/sign-up
 Content-Type: application/json
 
 {
@@ -44,7 +37,7 @@ Content-Type: application/json
 
 ### IAM: sign in. 200 with id, email, role, status and token; 401 for wrong credentials or inactive account
 # @name signIn
-POST {{Vitalita.API_HostAddress}}/api/v1/authentication/sign-in
+POST {{host}}/api/v1/authentication/sign-in
 Content-Type: application/json
 
 {
@@ -54,7 +47,7 @@ Content-Type: application/json
 
 ### IAM: current user of the token. 200 {id, email, role, status, createdAt, lastLoginAt}; 401 without token,
 ### or when the user no longer exists or is inactive
-GET {{Vitalita.API_HostAddress}}/api/v1/authentication/me
+GET {{host}}/api/v1/authentication/me
 Accept: application/json
 Accept-Language: es
 Authorization: Bearer {{signIn.response.body.token}}
@@ -62,27 +55,27 @@ Authorization: Bearer {{signIn.response.body.token}}
 ### IAM: refresh the token (no body). 200 with the same shape as sign-in and a new token (15 minutes at most);
 ### 401 when the token is missing, invalid or expired, or the user is inactive
 # @name refresh
-POST {{Vitalita.API_HostAddress}}/api/v1/authentication/refresh
+POST {{host}}/api/v1/authentication/refresh
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
 ### IAM: the refreshed token works
-GET {{Vitalita.API_HostAddress}}/api/v1/authentication/me
+GET {{host}}/api/v1/authentication/me
 Accept: application/json
 Authorization: Bearer {{refresh.response.body.token}}
 
 ### IAM: public email lookup. Array with zero or one {id, email}
-GET {{Vitalita.API_HostAddress}}/api/v1/users?email=andrea.mendoza@vitalita.pe
+GET {{host}}/api/v1/users?email=andrea.mendoza@vitalita.pe
 Accept: application/json
 
 ### IAM: get a user by id (Bearer token; own user or Admin)
-GET {{Vitalita.API_HostAddress}}/api/v1/users/{{signIn.response.body.id}}
+GET {{host}}/api/v1/users/{{signIn.response.body.id}}
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
 ### IAM: sign in as the administrator seeded from Authentication:Admin (user-secrets)
 # @name adminSignIn
-POST {{Vitalita.API_HostAddress}}/api/v1/authentication/sign-in
+POST {{host}}/api/v1/authentication/sign-in
 Content-Type: application/json
 
 {
@@ -91,13 +84,13 @@ Content-Type: application/json
 }
 
 ### IAM: list every user (Admin only; 401 without token, 403 for other roles)
-GET {{Vitalita.API_HostAddress}}/api/v1/users
+GET {{host}}/api/v1/users
 Accept: application/json
 Authorization: Bearer {{adminSignIn.response.body.token}}
 
 ### IAM: create a user with any role (Admin only). 201 + Location
 # @name createdUser
-POST {{Vitalita.API_HostAddress}}/api/v1/users
+POST {{host}}/api/v1/users
 Content-Type: application/json
 Authorization: Bearer {{adminSignIn.response.body.token}}
 
@@ -108,7 +101,7 @@ Authorization: Bearer {{adminSignIn.response.body.token}}
 }
 
 ### IAM: replace a user (Admin, or the user themselves without changing role/status). password is optional
-PUT {{Vitalita.API_HostAddress}}/api/v1/users/{{createdUser.response.body.id}}
+PUT {{host}}/api/v1/users/{{createdUser.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{adminSignIn.response.body.token}}
 
@@ -120,7 +113,7 @@ Authorization: Bearer {{adminSignIn.response.body.token}}
 }
 
 ### IAM: deactivate a user (logical delete, Admin only). 204; afterwards its sign-in returns 401
-DELETE {{Vitalita.API_HostAddress}}/api/v1/users/{{createdUser.response.body.id}}
+DELETE {{host}}/api/v1/users/{{createdUser.response.body.id}}
 Authorization: Bearer {{adminSignIn.response.body.token}}
 
 ### ---------------------------------------------------------------------------------------------------------------
@@ -130,7 +123,7 @@ Authorization: Bearer {{adminSignIn.response.body.token}}
 
 ### Profiles: create the caregiver profile (own userId, role Caregiver). 201 + Location; 409 if it exists
 # @name caregiverProfile
-POST {{Vitalita.API_HostAddress}}/api/v1/caregiver-profiles
+POST {{host}}/api/v1/caregiver-profiles
 Content-Type: application/json
 Accept-Language: es
 Authorization: Bearer {{signIn.response.body.token}}
@@ -147,12 +140,12 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Profiles: caregiver profile of a user (array with zero or one element; own user or Admin)
-GET {{Vitalita.API_HostAddress}}/api/v1/caregiver-profiles?userId={{signIn.response.body.id}}
+GET {{host}}/api/v1/caregiver-profiles?userId={{signIn.response.body.id}}
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
 ### Profiles: replace the caregiver profile (owner only; userId cannot change)
-PUT {{Vitalita.API_HostAddress}}/api/v1/caregiver-profiles/{{caregiverProfile.response.body.id}}
+PUT {{host}}/api/v1/caregiver-profiles/{{caregiverProfile.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -169,7 +162,7 @@ Authorization: Bearer {{signIn.response.body.token}}
 
 ### Profiles: register an older adult (caregiverId = own caregiver profile). birthDate is yyyy-MM-dd
 # @name olderAdult
-POST {{Vitalita.API_HostAddress}}/api/v1/older-adults
+POST {{host}}/api/v1/older-adults
 Content-Type: application/json
 Accept-Language: es
 Authorization: Bearer {{signIn.response.body.token}}
@@ -189,7 +182,7 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Profiles: invalid older adult. 400 with localized errors per field
-POST {{Vitalita.API_HostAddress}}/api/v1/older-adults
+POST {{host}}/api/v1/older-adults
 Content-Type: application/json
 Accept-Language: es
 Authorization: Bearer {{signIn.response.body.token}}
@@ -204,17 +197,17 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Profiles: older adults of the caregiver (403 for another caregiver profile)
-GET {{Vitalita.API_HostAddress}}/api/v1/older-adults?caregiverId={{caregiverProfile.response.body.id}}
+GET {{host}}/api/v1/older-adults?caregiverId={{caregiverProfile.response.body.id}}
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
 ### Profiles: older adults by ids (the ones the requester cannot read are left out)
-GET {{Vitalita.API_HostAddress}}/api/v1/older-adults?id={{olderAdult.response.body.id}}&id=999
+GET {{host}}/api/v1/older-adults?id={{olderAdult.response.body.id}}&id=999
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
-### Profiles: archive the older adult (PUT with the whole resource; status is required)
-PUT {{Vitalita.API_HostAddress}}/api/v1/older-adults/{{olderAdult.response.body.id}}
+### Profiles: replace the older adult (PUT with the whole resource; status: Active, Inactive or Archived)
+PUT {{host}}/api/v1/older-adults/{{olderAdult.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -234,7 +227,7 @@ Authorization: Bearer {{signIn.response.body.token}}
 
 ### Profiles: invite a family member. The server generates the code (VITA- + 8) and the dates; 409 if already invited
 # @name invitation
-POST {{Vitalita.API_HostAddress}}/api/v1/family-access
+POST {{host}}/api/v1/family-access
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -245,16 +238,16 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Profiles: public invitation lookup (no token). [invitation] when pending and not expired; [] otherwise
-GET {{Vitalita.API_HostAddress}}/api/v1/family-access?invitationCode={{invitation.response.body.invitationCode}}
+GET {{host}}/api/v1/family-access?invitationCode={{invitation.response.body.invitationCode}}
 Accept: application/json
 
 ### Profiles: accesses of an older adult (caregiver in charge)
-GET {{Vitalita.API_HostAddress}}/api/v1/family-access?olderAdultId={{olderAdult.response.body.id}}
+GET {{host}}/api/v1/family-access?olderAdultId={{olderAdult.response.body.id}}
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
 ### Profiles: revoke the invitation (caregiver in charge). Revoked is final: changing it again returns 409
-PUT {{Vitalita.API_HostAddress}}/api/v1/family-access/{{invitation.response.body.id}}
+PUT {{host}}/api/v1/family-access/{{invitation.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -275,7 +268,7 @@ Authorization: Bearer {{signIn.response.body.token}}
 
 ### Monitoring: record a daily report (caregiver in charge). recordedByUserId comes from the token
 # @name dailyReport
-POST {{Vitalita.API_HostAddress}}/api/v1/daily-reports
+POST {{host}}/api/v1/daily-reports
 Content-Type: application/json
 Accept-Language: es
 Authorization: Bearer {{signIn.response.body.token}}
@@ -289,12 +282,12 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Monitoring: daily reports of an older adult (caregiver in charge, family with active access, or Admin)
-GET {{Vitalita.API_HostAddress}}/api/v1/daily-reports?olderAdultId={{olderAdult.response.body.id}}
+GET {{host}}/api/v1/daily-reports?olderAdultId={{olderAdult.response.body.id}}
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
 ### Monitoring: replace a daily report (olderAdultId cannot change: 409)
-PUT {{Vitalita.API_HostAddress}}/api/v1/daily-reports/{{dailyReport.response.body.id}}
+PUT {{host}}/api/v1/daily-reports/{{dailyReport.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -308,7 +301,7 @@ Authorization: Bearer {{signIn.response.body.token}}
 
 ### Monitoring: record a blood pressure (secondaryValue = diastolic; unit derived from the type)
 # @name vitalSign
-POST {{Vitalita.API_HostAddress}}/api/v1/vital-signs
+POST {{host}}/api/v1/vital-signs
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -321,7 +314,7 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Monitoring: out of range. 400 with the range of the type in errors.value
-POST {{Vitalita.API_HostAddress}}/api/v1/vital-signs
+POST {{host}}/api/v1/vital-signs
 Content-Type: application/json
 Accept-Language: es
 Authorization: Bearer {{signIn.response.body.token}}
@@ -334,13 +327,13 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Monitoring: vital signs of an older adult
-GET {{Vitalita.API_HostAddress}}/api/v1/vital-signs?olderAdultId={{olderAdult.response.body.id}}
+GET {{host}}/api/v1/vital-signs?olderAdultId={{olderAdult.response.body.id}}
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
 ### Monitoring: register a medication (scheduleTimes HH:mm, stored sorted and without duplicates)
 # @name medication
-POST {{Vitalita.API_HostAddress}}/api/v1/medications
+POST {{host}}/api/v1/medications
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -355,7 +348,7 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Monitoring: deactivate the medication (there is no DELETE)
-PUT {{Vitalita.API_HostAddress}}/api/v1/medications/{{medication.response.body.id}}
+PUT {{host}}/api/v1/medications/{{medication.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
@@ -370,6 +363,94 @@ Authorization: Bearer {{signIn.response.body.token}}
 }
 
 ### Monitoring: active medications of an older adult
-GET {{Vitalita.API_HostAddress}}/api/v1/medications?olderAdultId={{olderAdult.response.body.id}}&active=true
+GET {{host}}/api/v1/medications?olderAdultId={{olderAdult.response.body.id}}&active=true
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
+
+### ---------------------------------------------------------------------------------------------------------------
+### Subscriptions. The requests below use the caregiver signed in with "signIn".
+### Without Culqi:SecretKey the gateway is simulated: tokens with 4000000000000002 are rejected, the rest approved.
+### With a Culqi key, replace the tokens with real ones from Culqi Checkout (they are single-use).
+### ---------------------------------------------------------------------------------------------------------------
+
+### Subscriptions: plan catalog (public)
+GET {{host}}/api/v1/plans?active=true
+Accept: application/json
+Accept-Language: es
+
+### Subscriptions: one plan (public)
+GET {{host}}/api/v1/plans/2
+Accept: application/json
+
+### Subscriptions: free plan. Active at once, without endDate
+# @name freeSubscription
+POST {{host}}/api/v1/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "planId": 1
+}
+
+### Subscriptions: paid plan (Pro monthly). Pending until a payment is approved
+# @name proSubscription
+POST {{host}}/api/v1/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "planId": 2
+}
+
+### Subscriptions: rejected payment. 402 with "message" and the Rejected "payment"; the current plan does not change
+POST {{host}}/api/v1/payments
+Content-Type: application/json
+Accept-Language: es
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "subscriptionId": {{proSubscription.response.body.id}},
+  "paymentMethod": "CreditCard",
+  "token": "tkn_sim_4000000000000002"
+}
+
+### Subscriptions: approved payment. 201; the amount comes from the plan and the subscription becomes Active
+# @name payment
+POST {{host}}/api/v1/payments
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "subscriptionId": {{proSubscription.response.body.id}},
+  "paymentMethod": "CreditCard",
+  "token": "tkn_sim_4111111111111111"
+}
+
+### Subscriptions: own subscriptions (the latest is the last one)
+GET {{host}}/api/v1/subscriptions?userId={{signIn.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Subscriptions: one subscription
+GET {{host}}/api/v1/subscriptions/{{proSubscription.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Subscriptions: payments of several subscriptions, newest first
+GET {{host}}/api/v1/payments?subscriptionId={{proSubscription.response.body.id}}&subscriptionId={{freeSubscription.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Subscriptions: one payment
+GET {{host}}/api/v1/payments/{{payment.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Subscriptions: cancel (there is no DELETE)
+PUT {{host}}/api/v1/subscriptions/{{proSubscription.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "status": "Cancelled"
+}
