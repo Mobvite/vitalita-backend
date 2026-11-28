@@ -75,7 +75,7 @@ Other conventions:
 - Errors: RFC 7807 `application/problem+json` with a `message` extension.
 - Localization: `Accept-Language: en` (default) or `es`.
 - Dates: UTC instants ending in `"Z"`; date-only fields as `yyyy-MM-dd`.
-- Every endpoint is documented in Swagger (summary, parameters, examples and responses).
+- Every endpoint is documented in the OpenAPI document, browsed with Scalar (summary, parameters, examples and responses).
 
 ## Database
 
