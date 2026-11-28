@@ -39,6 +39,9 @@ Requirements: .NET SDK 10, Docker.
    # First administrator (optional; created on startup only when both values are set)
    dotnet user-secrets set "Authentication:Admin:Email" "<admin email>" --project Vitalita.API
    dotnet user-secrets set "Authentication:Admin:Password" "<8-72 characters>" --project Vitalita.API
+
+   # Culqi secret key (optional; without it the API uses the simulated payment gateway)
+   dotnet user-secrets set "Culqi:SecretKey" "<sk_test_...>" --project Vitalita.API
    ```
 
    Without the JWT secret the API does not start (the settings are validated on startup). If the administrator
@@ -127,6 +130,7 @@ user-secrets are not loaded. The startup fails with one message that lists every
 | `Authentication__Admin__Email` | Optional, together with the password | First administrator, created on startup if it does not exist |
 | `Authentication__Admin__Password` | Optional, together with the email | First administrator password (8-72 characters) |
 | `Authentication__Jwt__ExpirationMinutes` | Optional | Token lifetime, 1-15 (default 15) |
+| `Culqi__SecretKey` | Optional | Culqi secret key (`sk_test_...` / `sk_live_...`) for real charges; without it payments are simulated (logged as a warning) |
 
 **Azure Database for MySQL** requires TLS: add `SslMode=Required;` to the connection string, for example
 `server=<host>.mysql.database.azure.com;port=3306;database=vitalita;user=<user>;password=<password>;SslMode=Required;`.
