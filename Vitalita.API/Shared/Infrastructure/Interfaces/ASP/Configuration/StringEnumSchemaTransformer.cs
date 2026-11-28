@@ -8,7 +8,7 @@ namespace Vitalita.API.Shared.Infrastructure.Interfaces.ASP.Configuration;
 /// </summary>
 /// <remarks>
 ///     Enums are serialized as strings (<c>JsonStringEnumConverter</c>), but the built-in generator emits only the
-///     <c>enum</c> values without a <c>type</c>, so Swagger UI shows them as <c>any</c>. This transformer adds
+///     <c>enum</c> values without a <c>type</c>, so API explorers show them as <c>any</c>. This transformer adds
 ///     <c>"type": "string"</c> to enum schemas and keeps their values. Other schemas are not changed.
 /// </remarks>
 public static class StringEnumSchemaTransformer
