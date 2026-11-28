@@ -537,6 +537,238 @@ namespace Vitalita.API.Shared.Infrastructure.Persistence.EFC.Migrations
                     b.ToTable("older_adults");
                 });
 
+            modelBuilder.Entity("Vitalita.API.Subscriptions.Domain.Model.Aggregates.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("PaidAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("paid_at");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("payment_method");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("SubscriptionId")
+                        .HasColumnType("int")
+                        .HasColumnName("subscription_id");
+
+                    b.Property<string>("TransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("transaction_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasIndex("SubscriptionId")
+                        .HasDatabaseName("ix_payments_subscription_id");
+
+                    b.ToTable("payments");
+                });
+
+            modelBuilder.Entity("Vitalita.API.Subscriptions.Domain.Model.Aggregates.Plan", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("active");
+
+                    b.Property<string>("BillingPeriod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("billing_period");
+
+                    b.Property<bool>("EmailReminders")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("email_reminders");
+
+                    b.Property<int?>("MaxFamilyMembers")
+                        .HasColumnType("int")
+                        .HasColumnName("max_family_members");
+
+                    b.Property<int>("MaxOlderAdults")
+                        .HasColumnType("int")
+                        .HasColumnName("max_older_adults");
+
+                    b.Property<int>("MaxStorageMb")
+                        .HasColumnType("int")
+                        .HasColumnName("max_storage_mb");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("name");
+
+                    b.Property<bool>("PdfExport")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("pdf_export");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)")
+                        .HasColumnName("price");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_plans");
+
+                    b.ToTable("plans");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Active = true,
+                            BillingPeriod = "Monthly",
+                            EmailReminders = false,
+                            MaxFamilyMembers = 2,
+                            MaxOlderAdults = 1,
+                            MaxStorageMb = 100,
+                            Name = "Freemium",
+                            PdfExport = false,
+                            Price = 0m,
+                            Type = "Freemium"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Active = true,
+                            BillingPeriod = "Monthly",
+                            EmailReminders = true,
+                            MaxFamilyMembers = 5,
+                            MaxOlderAdults = 3,
+                            MaxStorageMb = 2048,
+                            Name = "Pro",
+                            PdfExport = true,
+                            Price = 19.90m,
+                            Type = "Pro"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Active = true,
+                            BillingPeriod = "Annual",
+                            EmailReminders = true,
+                            MaxFamilyMembers = 5,
+                            MaxOlderAdults = 3,
+                            MaxStorageMb = 2048,
+                            Name = "Pro",
+                            PdfExport = true,
+                            Price = 199m,
+                            Type = "Pro"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Active = true,
+                            BillingPeriod = "Monthly",
+                            EmailReminders = true,
+                            MaxOlderAdults = 10,
+                            MaxStorageMb = 10240,
+                            Name = "Agency",
+                            PdfExport = true,
+                            Price = 59.90m,
+                            Type = "Agency"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Active = true,
+                            BillingPeriod = "Annual",
+                            EmailReminders = true,
+                            MaxOlderAdults = 10,
+                            MaxStorageMb = 10240,
+                            Name = "Agency",
+                            PdfExport = true,
+                            Price = 599m,
+                            Type = "Agency"
+                        });
+                });
+
+            modelBuilder.Entity("Vitalita.API.Subscriptions.Domain.Model.Aggregates.Subscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("end_date");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int")
+                        .HasColumnName("plan_id");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_subscriptions");
+
+                    b.HasIndex("PlanId")
+                        .HasDatabaseName("ix_subscriptions_plan_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_subscriptions_user_id");
+
+                    b.ToTable("subscriptions");
+                });
+
             modelBuilder.Entity("Vitalita.API.Profiles.Domain.Model.Aggregates.FamilyAccess", b =>
                 {
                     b.HasOne("Vitalita.API.Profiles.Domain.Model.Aggregates.FamilyMemberProfile", null)
@@ -561,6 +793,26 @@ namespace Vitalita.API.Shared.Infrastructure.Persistence.EFC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_older_adults_caregiver_profiles_caregiver_id");
+                });
+
+            modelBuilder.Entity("Vitalita.API.Subscriptions.Domain.Model.Aggregates.Payment", b =>
+                {
+                    b.HasOne("Vitalita.API.Subscriptions.Domain.Model.Aggregates.Subscription", null)
+                        .WithMany()
+                        .HasForeignKey("SubscriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payments_subscription_subscription_id");
+                });
+
+            modelBuilder.Entity("Vitalita.API.Subscriptions.Domain.Model.Aggregates.Subscription", b =>
+                {
+                    b.HasOne("Vitalita.API.Subscriptions.Domain.Model.Aggregates.Plan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_subscriptions_plans_plan_id");
                 });
 #pragma warning restore 612, 618
         }
