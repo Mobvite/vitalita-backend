@@ -843,4 +843,223 @@
     <data name="HealthStatusProperty" xml:space="preserve">
         <value>Siempre Healthy cuando la API responde.</value>
     </data>
+    <data name="PlanNotFound" xml:space="preserve">
+        <value>No se encontró el plan.</value>
+    </data>
+    <data name="PlanDoesNotExist" xml:space="preserve">
+        <value>El plan no existe.</value>
+    </data>
+    <data name="PlanNotAvailable" xml:space="preserve">
+        <value>Este plan ya no se puede contratar.</value>
+    </data>
+    <data name="SubscriptionNotFound" xml:space="preserve">
+        <value>No se encontró la suscripción.</value>
+    </data>
+    <data name="PaymentNotFound" xml:space="preserve">
+        <value>No se encontró el pago.</value>
+    </data>
+    <data name="SubscriptionsAccessForbidden" xml:space="preserve">
+        <value>Solo puedes ver y cambiar tus propias suscripciones y pagos.</value>
+    </data>
+    <data name="SubscriptionOwnerOrPlanChangeNotAllowed" xml:space="preserve">
+        <value>El usuario y el plan de una suscripción no pueden cambiar. Suscríbete al nuevo plan.</value>
+    </data>
+    <data name="SubscriptionStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Una suscripción solo se puede cancelar. Se activa con un pago aprobado.</value>
+    </data>
+    <data name="PaymentPlanIsFree" xml:space="preserve">
+        <value>El plan gratuito no necesita pago.</value>
+    </data>
+    <data name="SubscriptionNotPayable" xml:space="preserve">
+        <value>No se puede pagar una suscripción cancelada.</value>
+    </data>
+    <data name="PaymentMethodMismatch" xml:space="preserve">
+        <value>El token no corresponde al método de pago (tkn_ para CreditCard, ype_ para Yape).</value>
+    </data>
+    <data name="PaymentTokenFormat" xml:space="preserve">
+        <value>El token debe ser un token de Culqi (tkn_... o ype_...) de hasta 100 caracteres.</value>
+    </data>
+    <data name="PaymentCustomerEmailMissing" xml:space="preserve">
+        <value>Tu sesión no tiene correo. Vuelve a iniciar sesión para pagar.</value>
+    </data>
+    <data name="PaymentRejectedTitle" xml:space="preserve">
+        <value>El pago fue rechazado.</value>
+    </data>
+    <data name="PaymentRejectedDetail" xml:space="preserve">
+        <value>La tarjeta o la cuenta Yape fue rechazada. Intenta con otro método de pago.</value>
+    </data>
+    <data name="PaymentGatewayUnavailableTitle" xml:space="preserve">
+        <value>El servicio de pagos no está disponible en este momento.</value>
+    </data>
+    <data name="PaymentGatewayUnavailableDetail" xml:space="preserve">
+        <value>No se realizó ningún cobro. Intenta de nuevo en unos minutos.</value>
+    </data>
+    <data name="SubscriptionsGetPlansSummary" xml:space="preserve">
+        <value>Obtener planes</value>
+    </data>
+    <data name="SubscriptionsGetPlansDescription" xml:space="preserve">
+        <value>Catálogo público de planes. ?active=true devuelve solo los planes que se pueden contratar. Los precios están en soles (PEN); maxFamilyMembers null significa ilimitado.</value>
+    </data>
+    <data name="SubscriptionsGetPlanByIdSummary" xml:space="preserve">
+        <value>Obtener un plan</value>
+    </data>
+    <data name="SubscriptionsGetPlanByIdDescription" xml:space="preserve">
+        <value>Público. 404 si no existe.</value>
+    </data>
+    <data name="SubscriptionsGetSubscriptionsSummary" xml:space="preserve">
+        <value>Obtener mis suscripciones</value>
+    </data>
+    <data name="SubscriptionsGetSubscriptionsDescription" xml:space="preserve">
+        <value>Suscripciones del usuario autenticado, ordenadas por id (la más reciente es la última). ?userId= debe ser el usuario autenticado (403 si no). Un periodo pagado que terminó se devuelve como Expired.</value>
+    </data>
+    <data name="SubscriptionsGetSubscriptionByIdSummary" xml:space="preserve">
+        <value>Obtener una suscripción</value>
+    </data>
+    <data name="SubscriptionsGetSubscriptionByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si pertenece a otro usuario.</value>
+    </data>
+    <data name="SubscriptionsCreateSubscriptionSummary" xml:space="preserve">
+        <value>Suscribirse a un plan</value>
+    </data>
+    <data name="SubscriptionsCreateSubscriptionDescription" xml:space="preserve">
+        <value>El plan gratuito queda Active al instante y cancela tus otras suscripciones vigentes. Un plan de pago queda Pending (sin beneficios) hasta que POST /payments apruebe un cobro. startDate, endDate y status del cuerpo se ignoran.</value>
+    </data>
+    <data name="SubscriptionsUpdateSubscriptionSummary" xml:space="preserve">
+        <value>Cancelar una suscripción</value>
+    </data>
+    <data name="SubscriptionsUpdateSubscriptionDescription" xml:space="preserve">
+        <value>Envía status: "Cancelled" para cancelarla (no hay eliminación). Enviar el estado actual no cambia nada; cualquier otro estado es 409. userId y planId no pueden cambiar (409).</value>
+    </data>
+    <data name="SubscriptionsGetPaymentsSummary" xml:space="preserve">
+        <value>Obtener mis pagos</value>
+    </data>
+    <data name="SubscriptionsGetPaymentsDescription" xml:space="preserve">
+        <value>Pagos de tus suscripciones, del más reciente al más antiguo. Repite ?subscriptionId= para varias suscripciones; sin él, todas las suscripciones del usuario. Una suscripción de otro usuario es 403.</value>
+    </data>
+    <data name="SubscriptionsGetPaymentByIdSummary" xml:space="preserve">
+        <value>Obtener un pago</value>
+    </data>
+    <data name="SubscriptionsGetPaymentByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si pertenece a otro usuario.</value>
+    </data>
+    <data name="SubscriptionsCreatePaymentSummary" xml:space="preserve">
+        <value>Pagar una suscripción con Culqi</value>
+    </data>
+    <data name="SubscriptionsCreatePaymentDescription" xml:space="preserve">
+        <value>Cobra el precio del plan (calculado por el servidor; un amount en el cuerpo se ignora) con el token de Culqi (tkn_ para CreditCard, ype_ para Yape). 201: Approved, la suscripción queda Active hasta startDate + periodo de facturación (una renovación extiende la fecha de fin actual) y se cancelan tus otras suscripciones vigentes. 402: Culqi rechazó el cobro; se registra un pago Rejected, message trae el texto de Culqi para el cliente y la extensión payment trae el registro. 502: Culqi no está disponible, no se cobró nada.</value>
+    </data>
+    <data name="SubscriptionsOkResponse" xml:space="preserve">
+        <value>Los datos solicitados.</value>
+    </data>
+    <data name="SubscriptionsCreatedResponse" xml:space="preserve">
+        <value>Creado. La cabecera Location tiene su URL.</value>
+    </data>
+    <data name="SubscriptionsValidationErrorResponse" xml:space="preserve">
+        <value>La solicitud no es válida (errores por campo).</value>
+    </data>
+    <data name="SubscriptionsUnauthorizedResponse" xml:space="preserve">
+        <value>Falta el token de acceso o expiró.</value>
+    </data>
+    <data name="SubscriptionsPaymentRejectedResponse" xml:space="preserve">
+        <value>Culqi rechazó el cobro; se registró un pago Rejected.</value>
+    </data>
+    <data name="SubscriptionsForbiddenResponse" xml:space="preserve">
+        <value>El registro pertenece a otro usuario.</value>
+    </data>
+    <data name="SubscriptionsNotFoundResponse" xml:space="preserve">
+        <value>El registro no existe.</value>
+    </data>
+    <data name="SubscriptionsConflictResponse" xml:space="preserve">
+        <value>El cambio incumple una regla de negocio.</value>
+    </data>
+    <data name="SubscriptionsServerErrorResponse" xml:space="preserve">
+        <value>Error inesperado del servidor.</value>
+    </data>
+    <data name="SubscriptionsGatewayUnavailableResponse" xml:space="preserve">
+        <value>Culqi no está disponible; no se cobró nada.</value>
+    </data>
+    <data name="SubscriptionsPlanResourceSchema" xml:space="preserve">
+        <value>Un plan del catálogo.</value>
+    </data>
+    <data name="SubscriptionsSubscriptionResourceSchema" xml:space="preserve">
+        <value>Una suscripción de un usuario a un plan.</value>
+    </data>
+    <data name="SubscriptionsCreateSubscriptionResourceSchema" xml:space="preserve">
+        <value>Plan a contratar.</value>
+    </data>
+    <data name="SubscriptionsUpdateSubscriptionResourceSchema" xml:space="preserve">
+        <value>Nuevo estado de la suscripción (Cancelled).</value>
+    </data>
+    <data name="SubscriptionsPaymentResourceSchema" xml:space="preserve">
+        <value>Un intento de cobro de una suscripción.</value>
+    </data>
+    <data name="SubscriptionsCreatePaymentResourceSchema" xml:space="preserve">
+        <value>Suscripción, método de pago y token de Culqi. No hay monto.</value>
+    </data>
+    <data name="SubscriptionsIdProperty" xml:space="preserve">
+        <value>Identificador.</value>
+    </data>
+    <data name="SubscriptionsNameProperty" xml:space="preserve">
+        <value>Nombre comercial del plan.</value>
+    </data>
+    <data name="SubscriptionsTypeProperty" xml:space="preserve">
+        <value>Freemium, Pro o Agency.</value>
+    </data>
+    <data name="SubscriptionsPriceProperty" xml:space="preserve">
+        <value>Precio en soles (PEN) por periodo de facturación; 0 es el plan gratuito.</value>
+    </data>
+    <data name="SubscriptionsBillingPeriodProperty" xml:space="preserve">
+        <value>Monthly o Annual.</value>
+    </data>
+    <data name="SubscriptionsMaxOlderAdultsProperty" xml:space="preserve">
+        <value>Adultos mayores que puede gestionar un cuidador.</value>
+    </data>
+    <data name="SubscriptionsMaxFamilyMembersProperty" xml:space="preserve">
+        <value>Familiares por adulto mayor; null significa ilimitado.</value>
+    </data>
+    <data name="SubscriptionsMaxStorageMbProperty" xml:space="preserve">
+        <value>Almacenamiento para evidencias, en MB.</value>
+    </data>
+    <data name="SubscriptionsPdfExportProperty" xml:space="preserve">
+        <value>Si el resumen se puede exportar a PDF.</value>
+    </data>
+    <data name="SubscriptionsEmailRemindersProperty" xml:space="preserve">
+        <value>Si se envían recordatorios por correo.</value>
+    </data>
+    <data name="SubscriptionsActiveProperty" xml:space="preserve">
+        <value>Si el plan se puede contratar.</value>
+    </data>
+    <data name="SubscriptionsUserIdProperty" xml:space="preserve">
+        <value>Usuario dueño; opcional en las solicitudes, y en ese caso debe ser el usuario autenticado.</value>
+    </data>
+    <data name="SubscriptionsPlanIdProperty" xml:space="preserve">
+        <value>Identificador del plan.</value>
+    </data>
+    <data name="SubscriptionsStartDateProperty" xml:space="preserve">
+        <value>Inicio de la suscripción o del periodo pagado actual (UTC).</value>
+    </data>
+    <data name="SubscriptionsEndDateProperty" xml:space="preserve">
+        <value>Fin del periodo pagado (UTC); null para el plan gratuito y mientras está pendiente.</value>
+    </data>
+    <data name="SubscriptionsStatusProperty" xml:space="preserve">
+        <value>Estado de la suscripción (Pending, Active, Cancelled, Expired) o del pago (Approved, Rejected).</value>
+    </data>
+    <data name="SubscriptionsSubscriptionIdProperty" xml:space="preserve">
+        <value>Identificador de la suscripción.</value>
+    </data>
+    <data name="SubscriptionsAmountProperty" xml:space="preserve">
+        <value>Monto cobrado en soles: siempre el precio del plan.</value>
+    </data>
+    <data name="SubscriptionsPaymentMethodProperty" xml:space="preserve">
+        <value>CreditCard o Yape.</value>
+    </data>
+    <data name="SubscriptionsTransactionIdProperty" xml:space="preserve">
+        <value>Identificador del cargo de Culqi (chr_...); null si Culqi no creó un cargo.</value>
+    </data>
+    <data name="SubscriptionsPaidAtProperty" xml:space="preserve">
+        <value>Instante del intento de cobro (UTC).</value>
+    </data>
+    <data name="SubscriptionsTokenProperty" xml:space="preserve">
+        <value>Token de un solo uso de Culqi Checkout: tkn_... (tarjeta) o ype_... (Yape). Nunca se guarda.</value>
+    </data>
 </root>

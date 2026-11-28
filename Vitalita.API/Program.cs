@@ -51,6 +51,7 @@ using Vitalita.API.Shared.Infrastructure.Persistence.EFC.Interceptors;
 using Vitalita.API.Shared.Infrastructure.Persistence.EFC.Repositories;
 using Vitalita.API.Shared.Infrastructure.Time;
 using Vitalita.API.Shared.Interfaces.REST.Transform;
+using Vitalita.API.Subscriptions.Infrastructure.Interfaces.ASP.Configuration.Extensions;
 using MonitoringOpenApiAssembler = Vitalita.API.Monitoring.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
 using ProfilesOpenApiAssembler = Vitalita.API.Profiles.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
 
@@ -247,6 +248,9 @@ try
     builder.Services.AddScoped<IVitalSignQueryService, VitalSignQueryService>();
     builder.Services.AddScoped<IMedicationCommandService, MedicationCommandService>();
     builder.Services.AddScoped<IMedicationQueryService, MedicationQueryService>();
+
+    // Subscriptions bounded context (plans, subscriptions and Culqi payments).
+    builder.Services.AddSubscriptionsContext(builder.Configuration);
 
     var app = builder.Build();
 
