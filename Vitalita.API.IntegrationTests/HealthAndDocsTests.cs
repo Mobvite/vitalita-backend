@@ -24,9 +24,9 @@ public sealed class HealthAndDocsTests(VitalitaApiFactory factory)
     }
 
     [Fact]
-    public async Task OpenApiDocument_DocumentsHealth_AndRootRedirectsToSwaggerUi()
+    public async Task OpenApiDocument_DocumentsHealth_AndRootRedirectsToScalar()
     {
-        var document = await _client.GetAsync("/swagger/v1/swagger.json");
+        var document = await _client.GetAsync("/openapi/v1.json");
         Assert.Equal(HttpStatusCode.OK, document.StatusCode);
         using var json = JsonDocument.Parse(await document.Content.ReadAsStringAsync());
         var health = json.RootElement.GetProperty("paths").GetProperty("/health").GetProperty("get");
@@ -35,8 +35,44 @@ public sealed class HealthAndDocsTests(VitalitaApiFactory factory)
 
         var root = await _client.GetAsync("/");
         Assert.Equal(HttpStatusCode.Redirect, root.StatusCode);
-        Assert.Equal("/swagger", root.Headers.Location?.ToString());
+        Assert.Equal("/scalar", root.Headers.Location?.ToString());
 
-        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync("/swagger/index.html")).StatusCode);
+        var scalar = await factory.CreateClient().GetAsync("/scalar");
+        Assert.Equal(HttpStatusCode.OK, scalar.StatusCode);
+        Assert.Equal("text/html", scalar.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("Vitalita API", await scalar.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/swagger/index.html")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/api/v1/authentication/sign-up", "post")]
+    [InlineData("/api/v1/authentication/sign-in", "post")]
+    [InlineData("/api/v1/plans", "get")]
+    public async Task OpenApiDocument_PublicOperations_HaveNoSecurity(string path, string method)
+    {
+        using var json = JsonDocument.Parse(await _client.GetStringAsync("/openapi/v1.json"));
+
+        var operation = json.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
+        Assert.False(operation.TryGetProperty("security", out _));
+    }
+
+    [Fact]
+    public async Task OpenApiDocument_DeclaresBearer_AndTheInvitationLookupAsOptional()
+    {
+        using var json = JsonDocument.Parse(await _client.GetStringAsync("/openapi/v1.json"));
+        var root = json.RootElement;
+
+        var scheme = root.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
+        Assert.Equal("bearer", scheme.GetProperty("scheme").GetString());
+
+        // An empty requirement ({}) means the operation can be called without a token.
+        var lookup = root.GetProperty("paths").GetProperty("/api/v1/family-access").GetProperty("get")
+            .GetProperty("security");
+        Assert.Contains(lookup.EnumerateArray(), requirement => !requirement.EnumerateObject().Any());
+
+        var me = root.GetProperty("paths").GetProperty("/api/v1/authentication/me").GetProperty("get")
+            .GetProperty("security");
+        Assert.All(me.EnumerateArray(), requirement => Assert.True(requirement.TryGetProperty("Bearer", out _)));
     }
 }
