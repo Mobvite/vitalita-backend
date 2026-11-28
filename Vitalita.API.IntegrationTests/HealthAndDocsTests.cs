@@ -58,6 +58,14 @@ public sealed class HealthAndDocsTests(VitalitaApiFactory factory)
     }
 
     [Fact]
+    public async Task OpenApiDocument_DoesNotLeakTheCancellationTokenComment()
+    {
+        var document = await _client.GetStringAsync("/openapi/v1.json");
+
+        Assert.DoesNotContain("cancel the asynchronous", document, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task OpenApiDocument_DeclaresBearer_AndTheInvitationLookupAsOptional()
     {
         using var json = JsonDocument.Parse(await _client.GetStringAsync("/openapi/v1.json"));

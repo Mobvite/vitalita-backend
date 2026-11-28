@@ -124,6 +124,7 @@ try
     builder.Services.AddOpenApi(options =>
     {
         options.AddDocumentTransformer(LocalizedOpenApiDocumentTransformer.TransformAsync);
+        options.AddDocumentTransformer(RequestBodyDescriptionTransformer.TransformAsync);
         options.AddSchemaTransformer(StringEnumSchemaTransformer.TransformAsync);
         options.AddDocumentTransformer(BearerSecuritySchemeTransformer.TransformDocumentAsync);
         options.AddOperationTransformer(BearerSecuritySchemeTransformer.TransformOperationAsync);
