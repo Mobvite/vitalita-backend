@@ -311,6 +311,7 @@ that approves every charge except tokens that contain the card `4000000000000002
 - Free plan: `Active` at once, `endDate: null`, and the other `Active`/`Pending` subscriptions of the user are cancelled.
 - Paid plan: `Pending` (no benefits) until `POST /payments` approves a charge. A declined payment never takes away the current plan.
 - `GET /subscriptions?userId=1` → own subscriptions ordered by id (the latest is the last one). An active subscription whose `endDate` passed is returned as `Expired`.
+- A `planId` that does not exist is `404`; a plan that can no longer be contracted is `409`.
 - There is no DELETE: `PUT /subscriptions/7` with `{ "status": "Cancelled" }` → `200`. Any other status is `409`; `userId`/`planId` cannot change (`409`).
 
 ### Payments – `/payments`

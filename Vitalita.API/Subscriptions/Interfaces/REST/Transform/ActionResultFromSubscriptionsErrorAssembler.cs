@@ -33,7 +33,8 @@ public static class ActionResultFromSubscriptionsErrorAssembler
             SubscriptionCommandError.NotFound =>
                 Problem(controller, StatusCodes.Status404NotFound, localizer["SubscriptionNotFound"]),
             SubscriptionCommandError.Forbidden => Forbidden(controller, localizer),
-            SubscriptionCommandError.PlanNotFound => FieldProblem(controller, "planId", localizer["PlanDoesNotExist"]),
+            SubscriptionCommandError.PlanNotFound =>
+                Problem(controller, StatusCodes.Status404NotFound, localizer["PlanNotFound"]),
             SubscriptionCommandError.PlanNotAvailable =>
                 Problem(controller, StatusCodes.Status409Conflict, localizer["PlanNotAvailable"]),
             SubscriptionCommandError.OwnerOrPlanChangeNotAllowed =>
