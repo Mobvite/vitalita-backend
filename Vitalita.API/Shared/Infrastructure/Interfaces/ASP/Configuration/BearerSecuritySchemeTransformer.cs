@@ -14,15 +14,15 @@ namespace Vitalita.API.Shared.Infrastructure.Interfaces.ASP.Configuration;
 ///     <list type="bullet">
 ///         <item>
 ///             <description>
-///                 Adds <c>components.securitySchemes.Bearer</c> (<c>http</c>, <c>bearer</c>, <c>JWT</c>), so Swagger UI
-///                 shows the Authorize button.
+///                 Adds <c>components.securitySchemes.Bearer</c> (<c>http</c>, <c>bearer</c>, <c>JWT</c>), so Scalar
+///                 shows the authentication panel.
 ///             </description>
 ///         </item>
 ///         <item>
 ///             <description>
 ///                 Adds <c>security: [{ Bearer: [] }]</c> to operations that require authentication
-///                 (<c>[Authorize]</c> without <c>[AllowAnonymous]</c>), so Swagger UI shows the lock icon and sends
-///                 the token.
+///                 (<c>[Authorize]</c> without <c>[AllowAnonymous]</c>), so Scalar marks the operation as
+///                 protected and sends the token.
 ///             </description>
 ///         </item>
 ///         <item>

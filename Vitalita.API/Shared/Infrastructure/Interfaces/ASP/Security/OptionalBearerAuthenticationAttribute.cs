@@ -6,7 +6,7 @@ namespace Vitalita.API.Shared.Infrastructure.Interfaces.ASP.Security;
 /// </summary>
 /// <remarks>
 ///     It does not change the authorization. It only tells <c>BearerSecuritySchemeTransformer</c> to document the
-///     Bearer scheme as optional, so Swagger UI sends the token when the user has clicked Authorize.
+///     Bearer scheme as optional, so Scalar sends the token when the user has entered one.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class OptionalBearerAuthenticationAttribute : Attribute;

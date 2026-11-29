@@ -56,8 +56,8 @@ Requirements: .NET SDK 10, Docker.
    Pending migrations are applied on startup.
 
    - API: `http://localhost:5240/api/v1`
-   - Swagger UI: `http://localhost:5240/swagger` (the root `http://localhost:5240/` redirects here)
-   - OpenAPI document: `http://localhost:5240/swagger/v1/swagger.json`
+   - Scalar (API reference): `http://localhost:5240/scalar` (the root `http://localhost:5240/` redirects here)
+   - OpenAPI document: `http://localhost:5240/openapi/v1.json`
 
 5. **Tests**
 
@@ -149,7 +149,7 @@ docker run --rm -p 8080:8080 \
   vitalita-api
 ```
 
-Then open `http://localhost:8080/health` and `http://localhost:8080/swagger`. Migrations are applied on startup.
+Then open `http://localhost:8080/health` and `http://localhost:8080/scalar`. Migrations are applied on startup.
 
 If startup fails (a missing variable, an unreachable database, ...), the container prints one line
 `Vitalita API failed to start: <exception type>: <message>` on stderr and exits with code `1`; configuration values
@@ -169,8 +169,8 @@ sessions or antiforgery tokens, so nothing it issues depends on those keys.
 - **Health check path:** `/health`. It returns `200 {"status":"Healthy"}`, is anonymous and does not query the database.
 - Render terminates TLS at its proxy and forwards plain HTTP to port 8080. The API trusts `X-Forwarded-For` and
   `X-Forwarded-Proto` (so it sees the original `https` scheme and client IP) and redirects to HTTPS only in Development.
-- API documentation (all environments): `https://<service>.onrender.com/swagger` (the root `/` redirects there) and
-  the OpenAPI document at `/swagger/v1/swagger.json`.
+- API documentation (all environments): `https://<service>.onrender.com/scalar` (the root `/` redirects there) and
+  the OpenAPI document at `/openapi/v1.json`.
 
 ## Authentication
 
@@ -181,7 +181,7 @@ sessions or antiforgery tokens, so nothing it issues depends on those keys.
 - `POST /api/v1/authentication/refresh` (Bearer, no body) checks again that the user exists and is active and returns
   a new token with the same shape as sign-in. The new token lasts the configured minutes (15 at most); a deactivated
   user cannot refresh (`401`).
-- Send it as `Authorization: Bearer <token>`. In Swagger UI: sign in, copy `token`, click **Authorize** and paste it.
+- Send it as `Authorization: Bearer <token>`. In Scalar: sign in, copy `token` and paste it in the **Authentication** panel (Bearer).
 - Roles: `Caregiver`, `FamilyMember`, `Admin`. The public sign-up never creates an `Admin` (400).
 - `DELETE /api/v1/users/{id}` is a logical delete (status `Inactive`). **A deactivated user keeps their current token
   until it expires (15 minutes at most)**, but cannot sign in again.

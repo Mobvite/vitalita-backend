@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
 using Vitalita.API.IAM.Application.Internal.CommandServices;
 using Vitalita.API.IAM.Application.Internal.OutboundServices;
 using Vitalita.API.IAM.Application.Internal.QueryServices;
@@ -119,10 +120,11 @@ try
     builder.Services.AddProblemDetails(options =>
         options.CustomizeProblemDetails = LocalizedProblemDetailsCustomizer.Customize);
 
-    // Built-in OpenAPI document generation (Microsoft.AspNetCore.OpenApi), rendered by Swagger UI (/swagger).
+    // Built-in OpenAPI document generation (Microsoft.AspNetCore.OpenApi), browsed with Scalar (/scalar).
     builder.Services.AddOpenApi(options =>
     {
         options.AddDocumentTransformer(LocalizedOpenApiDocumentTransformer.TransformAsync);
+        options.AddDocumentTransformer(RequestBodyDescriptionTransformer.TransformAsync);
         options.AddSchemaTransformer(StringEnumSchemaTransformer.TransformAsync);
         options.AddDocumentTransformer(BearerSecuritySchemeTransformer.TransformDocumentAsync);
         options.AddOperationTransformer(BearerSecuritySchemeTransformer.TransformOperationAsync);
@@ -290,14 +292,17 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
 
-    // OpenAPI document and Swagger UI are available in all environments (same as the reference project).
-    app.MapOpenApi("/swagger/{documentName}/swagger.json");
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Vitalita API v1");
-        options.RoutePrefix = "swagger";
-    });
-    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+    // OpenAPI document (/openapi/v1.json) and Scalar (/scalar) are available in all environments, including
+    // production. Scalar's AI chat, telemetry, MCP integration and developer toolbar are turned off.
+    app.MapOpenApi();
+    app.MapScalarApiReference(options => options
+        .WithTitle("Vitalita API")
+        .AddPreferredSecuritySchemes(BearerSecuritySchemeTransformer.SchemeName)
+        .DisableAgent()
+        .DisableTelemetry()
+        .DisableMcp()
+        .HideDeveloperTools());
+    app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
     app.MapControllers();
 
     await app.RunAsync();

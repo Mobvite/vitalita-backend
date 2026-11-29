@@ -1,7 +1,7 @@
 # Vitalita API – Endpoint reference (Sprint 3)
 
 - Base URL (local): `http://localhost:5240/api/v1`
-- OpenAPI document: `/swagger/v1/swagger.json` · Swagger UI: `/swagger`
+- OpenAPI document: `/openapi/v1.json` · Scalar: `/scalar`
 - Deployed URL: _(to be completed when the deployment is published)_
 
 **Conventions**
@@ -371,4 +371,4 @@ Business rule: when a filter points to a resource that belongs to someone else o
 
 ## 7. Screenshots
 
-Add one screenshot of Swagger UI per resource under `docs/api/img/` once the service is deployed, and reference them here.
+Add one screenshot of Scalar per resource under `docs/api/img/` once the service is deployed, and reference them here.

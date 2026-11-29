@@ -1,14 +1,11 @@
 # Only Vitalita.API and global.json are needed to build the image.
 
-# VCS, IDE and assistant files
+# VCS and IDE files
 .git
 .gitignore
-.githooks
 .idea
 .vs
 .vscode
-.claude
-CLAUDE.md
 
 # Build output
 **/bin
