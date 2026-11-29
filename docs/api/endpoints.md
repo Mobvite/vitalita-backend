@@ -1,7 +1,7 @@
 # Vitalita API – Endpoint reference (Sprint 3)
 
 - Base URL (local): `http://localhost:5240/api/v1`
-- OpenAPI document: `/swagger/v1/swagger.json` · Swagger UI: `/swagger`
+- OpenAPI document: `/openapi/v1.json` · Scalar: `/scalar`
 - Deployed URL: _(to be completed when the deployment is published)_
 
 **Conventions**
@@ -53,6 +53,15 @@
 | 35 | GET | `/medications/{id}` | Bearer | US15 | 200 |
 | 36 | POST | `/medications` | Bearer (owning caregiver) | US15 | 201 |
 | 37 | PUT | `/medications/{id}` | Bearer (owning caregiver) | US15 | 200 |
+| 38 | GET | `/plans[?active=true]` | Public | US28 | 200 |
+| 39 | GET | `/plans/{id}` | Public | US28 | 200 |
+| 40 | GET | `/subscriptions[?userId=]` | Bearer (own) | US28 | 200 |
+| 41 | GET | `/subscriptions/{id}` | Bearer (owner) | US28 | 200 |
+| 42 | POST | `/subscriptions` | Bearer | US28 | 201 |
+| 43 | PUT | `/subscriptions/{id}` | Bearer (owner, to cancel) | US28 | 200 |
+| 44 | GET | `/payments[?subscriptionId=&subscriptionId=]` | Bearer (own subscriptions) | US38 | 200 |
+| 45 | GET | `/payments/{id}` | Bearer (owner) | US38 | 200 |
+| 46 | POST | `/payments` | Bearer (owner of the subscription) | US29 | 201 (402 when declined) |
 
 Utility: `GET /health` (outside `/api/v1`, Public) returns `200 {"status":"Healthy"}`; it is used by the hosting platform.
 
@@ -271,7 +280,70 @@ Valid ranges: `HeartRate` 20–250, `BloodPressure` 50–260 / 30–160 (systoli
 
 `scheduleTimes` has 1 to 12 values in `HH:mm` format; they are stored sorted and without duplicates.
 
-## 5. Error responses
+## 5. Subscriptions
+
+Plans are public. A user only reads and changes their **own** subscriptions and payments (`403` otherwise, also for
+administrators). Payments are charged with **Culqi**: the frontend gets a token with Culqi Checkout and the public key,
+and the API makes the charge with the secret key (`Culqi__SecretKey`). Without the key the API uses a simulated gateway
+that approves every charge except tokens that contain the card `4000000000000002` (for example `tkn_sim_4000000000000002`).
+
+### Plans – `/plans` (Public)
+
+`GET /plans?active=true` → `200 [ ... ]` (the five seeded plans, ordered by id). `maxFamilyMembers: null` means unlimited.
+
+```json
+{
+  "id": 2, "name": "Pro", "type": "Pro", "price": 19.90, "billingPeriod": "Monthly",
+  "maxOlderAdults": 3, "maxFamilyMembers": 5, "maxStorageMb": 2048,
+  "pdfExport": true, "emailReminders": true, "active": true
+}
+```
+
+### Subscriptions – `/subscriptions`
+
+`POST /subscriptions` with `{ "planId": 2 }` (`userId` is optional and must be the authenticated user; `startDate`,
+`endDate` and `status` are ignored) → `201`:
+
+```json
+{ "id": 7, "userId": 1, "planId": 2, "startDate": "2026-11-27T15:00:00Z", "endDate": null, "status": "Pending" }
+```
+
+- Free plan: `Active` at once, `endDate: null`, and the other `Active`/`Pending` subscriptions of the user are cancelled.
+- Paid plan: `Pending` (no benefits) until `POST /payments` approves a charge. A declined payment never takes away the current plan.
+- `GET /subscriptions?userId=1` → own subscriptions ordered by id (the latest is the last one). An active subscription whose `endDate` passed is returned as `Expired`.
+- A `planId` that does not exist is `404`; a plan that can no longer be contracted is `409`.
+- There is no DELETE: `PUT /subscriptions/7` with `{ "status": "Cancelled" }` → `200`. Any other status is `409`; `userId`/`planId` cannot change (`409`).
+
+### Payments – `/payments`
+
+`POST /payments` (the amount is **always** the plan price; an `amount` in the body is ignored):
+
+```json
+{ "subscriptionId": 7, "paymentMethod": "CreditCard", "token": "tkn_test_0CjjdWhFpEAZlxlz" }
+```
+
+`paymentMethod` must match the token: `tkn_...` → `CreditCard`, `ype_...` → `Yape` (`400` on field `token` otherwise).
+
+- `201` Approved: the subscription is `Active` until `startDate` + one month/year (a renewal of an active subscription extends its current `endDate`) and the other current subscriptions are cancelled.
+
+  ```json
+  { "id": 3, "subscriptionId": 7, "amount": 19.90, "paymentMethod": "CreditCard",
+    "transactionId": "chr_test_Fx8VcQ1pOyu2Lqhd", "status": "Approved", "paidAt": "2026-11-27T15:01:00Z" }
+  ```
+
+- `402` Rejected by Culqi: a `Rejected` payment is recorded; `message` is the Culqi text for the customer and `payment` is the record.
+
+  ```json
+  { "status": 402, "title": "El pago fue rechazado.", "detail": "Su tarjeta no tiene fondos suficientes...",
+    "message": "Su tarjeta no tiene fondos suficientes...",
+    "payment": { "id": 4, "subscriptionId": 7, "amount": 19.90, "paymentMethod": "CreditCard",
+                 "transactionId": "chr_test_...", "status": "Rejected", "paidAt": "2026-11-27T15:02:00Z" } }
+  ```
+
+- `409` free plan or cancelled subscription · `502` Culqi not available (nothing charged or recorded).
+- `GET /payments?subscriptionId=7&subscriptionId=8` → payments of those subscriptions, newest first; without filters, every payment of the user.
+
+## 6. Error responses
 
 All errors are `application/problem+json` with a `message` field.
 
@@ -281,7 +353,9 @@ All errors are `application/problem+json` with a `message` field.
 | 401 | Missing or invalid token, wrong credentials, inactive account | "Se requiere autenticación para acceder a este recurso." |
 | 403 | The user cannot access or modify the resource | "No tienes acceso a este recurso." |
 | 404 | The resource does not exist | "No se encontró el signo vital." |
+| 402 | Culqi declined the charge (`POST /payments`) | Message from Culqi, e.g. "Su tarjeta no tiene fondos suficientes..." |
 | 409 | Duplicate profile or invitation, or an immutable field was changed | "No se puede cambiar el adulto mayor de un registro." |
+| 502 | The payment gateway is not available (nothing was charged) | "El servicio de pagos no está disponible en este momento." |
 
 Validation error (`400`, `Accept-Language: en`):
 
@@ -296,6 +370,6 @@ Validation error (`400`, `Accept-Language: en`):
 
 Business rule: when a filter points to a resource that belongs to someone else or does not exist, the API answers `403` (not `404`) so it does not reveal what exists.
 
-## 6. Screenshots
+## 7. Screenshots
 
-Add one screenshot of Swagger UI per resource under `docs/api/img/` once the service is deployed, and reference them here.
+Add one screenshot of Scalar per resource under `docs/api/img/` once the service is deployed, and reference them here.

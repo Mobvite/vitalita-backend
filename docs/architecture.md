@@ -58,7 +58,7 @@ HTTP request
 - **Localization:** `Accept-Language` `en` (default) or `es`, resolved with `.resx` resources.
 - **Dates:** UTC instants ending in `"Z"`; date-only fields as `yyyy-MM-dd`; Peru time derived from UTC-5.
 - **Persistence:** snake_case plural tables, EF Core Fluent API, migrations applied at startup, audit fields.
-- **Documentation:** OpenAPI document plus Swagger UI at `/swagger`.
+- **Documentation:** built-in OpenAPI document (`/openapi/v1.json`) plus Scalar at `/scalar`.
 - **Deployment:** Docker image published to a cloud host, MySQL as a managed database,
   configuration through environment variables.
 
