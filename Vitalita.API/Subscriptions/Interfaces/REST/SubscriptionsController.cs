@@ -98,6 +98,8 @@ public class SubscriptionsController(
         MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden,
         MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound,
+        MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, MediaTypeNames.Application.ProblemJson)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError,
         MediaTypeNames.Application.ProblemJson)]

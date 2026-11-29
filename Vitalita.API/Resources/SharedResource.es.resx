@@ -846,9 +846,6 @@
     <data name="PlanNotFound" xml:space="preserve">
         <value>No se encontró el plan.</value>
     </data>
-    <data name="PlanDoesNotExist" xml:space="preserve">
-        <value>El plan no existe.</value>
-    </data>
     <data name="PlanNotAvailable" xml:space="preserve">
         <value>Este plan ya no se puede contratar.</value>
     </data>
@@ -922,7 +919,7 @@
         <value>Suscribirse a un plan</value>
     </data>
     <data name="SubscriptionsCreateSubscriptionDescription" xml:space="preserve">
-        <value>El plan gratuito queda Active al instante y cancela tus otras suscripciones vigentes. Un plan de pago queda Pending (sin beneficios) hasta que POST /payments apruebe un cobro. startDate, endDate y status del cuerpo se ignoran.</value>
+        <value>El plan gratuito queda Active al instante y cancela tus otras suscripciones vigentes. Un plan de pago queda Pending (sin beneficios) hasta que POST /payments apruebe un cobro. startDate, endDate y status del cuerpo se ignoran. 404 si el plan no existe.</value>
     </data>
     <data name="SubscriptionsUpdateSubscriptionSummary" xml:space="preserve">
         <value>Cancelar una suscripción</value>
