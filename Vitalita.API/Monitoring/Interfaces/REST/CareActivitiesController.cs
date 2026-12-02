@@ -26,7 +26,7 @@ namespace Vitalita.API.Monitoring.Interfaces.REST;
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]
-[Tags("Care activities")]
+[Tags("Care Activities")]
 public class CareActivitiesController(
     ICareActivityCommandService commandService,
     ICareActivityQueryService queryService,
