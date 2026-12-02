@@ -69,15 +69,23 @@
 | 51 | GET | `/care-activities/{id}` | Bearer | US20 | 200 |
 | 52 | POST | `/care-activities` | Bearer (owning caregiver) | US20 | 201 |
 | 53 | PUT | `/care-activities/{id}` | Bearer (owning caregiver) | US20 | 200 |
-| 54 | GET | `/plans[?active=true]` | Public | US28 | 200 |
-| 55 | GET | `/plans/{id}` | Public | US28 | 200 |
-| 56 | GET | `/subscriptions[?userId=]` | Bearer (own) | US28 | 200 |
-| 57 | GET | `/subscriptions/{id}` | Bearer (owner) | US28 | 200 |
-| 58 | POST | `/subscriptions` | Bearer | US28 | 201 |
-| 59 | PUT | `/subscriptions/{id}` | Bearer (owner, to cancel) | US28 | 200 |
-| 60 | GET | `/payments[?subscriptionId=&subscriptionId=]` | Bearer (own subscriptions) | US38 | 200 |
-| 61 | GET | `/payments/{id}` | Bearer (owner) | US38 | 200 |
-| 62 | POST | `/payments` | Bearer (owner of the subscription) | US29 | 201 (402 when declined) |
+| 54 | GET | `/reminders?olderAdultId=[&status=&type=]` | Bearer | US25, US33 | 200 |
+| 55 | GET | `/reminders/{id}` | Bearer | US25 | 200 |
+| 56 | POST | `/reminders` | Bearer (owning caregiver) | US34 | 201 |
+| 57 | PUT | `/reminders/{id}` | Bearer (owning caregiver) | US25 | 200 |
+| 58 | GET | `/notifications?recipientUserId=[&status=]` | Bearer (own) | US24 | 200 |
+| 59 | GET | `/notifications/{id}` | Bearer (recipient) | US24 | 200 |
+| 60 | POST | `/notifications` | Bearer (owning caregiver) | US24 | 201 |
+| 61 | PUT | `/notifications/{id}` | Bearer (recipient, to mark it as read) | US24 | 200 |
+| 62 | GET | `/plans[?active=true]` | Public | US28 | 200 |
+| 63 | GET | `/plans/{id}` | Public | US28 | 200 |
+| 64 | GET | `/subscriptions[?userId=]` | Bearer (own) | US28 | 200 |
+| 65 | GET | `/subscriptions/{id}` | Bearer (owner) | US28 | 200 |
+| 66 | POST | `/subscriptions` | Bearer | US28 | 201 |
+| 67 | PUT | `/subscriptions/{id}` | Bearer (owner, to cancel) | US28 | 200 |
+| 68 | GET | `/payments[?subscriptionId=&subscriptionId=]` | Bearer (own subscriptions) | US38 | 200 |
+| 69 | GET | `/payments/{id}` | Bearer (owner) | US38 | 200 |
+| 70 | POST | `/payments` | Bearer (owner of the subscription) | US29 | 201 (402 when declined) |
 
 Utility: `GET /health` (outside `/api/v1`, Public) returns `200 {"status":"Healthy"}`; it is used by the hosting platform.
 
@@ -379,7 +387,66 @@ ignored); `performedAt` cannot be in the future; `completed` defaults to `true`.
 `activityType`: `Observation`, `Medication`, `Feeding`, `Symptom`, `Therapy`; `description` has 3 to 1000 characters.
 Filters: `?olderAdultId=` and `?activityType=`.
 
-## 5. Subscriptions
+## 5. Planning
+
+### Reminders – `/reminders`
+
+Lists are filtered with `?olderAdultId=` (plus optional `?status=` and `?type=`) and sorted by `scheduledAt`. Reading
+requires access to the older adult; writing requires the owning caregiver. `userId` comes from the token and
+`reviewedAt` is set by the server: values sent by the client are ignored.
+
+```json
+{
+  "id": 1,
+  "olderAdultId": 1,
+  "userId": 1,
+  "relatedRecordId": 3,
+  "type": "Appointment",
+  "message": "Cita de Cardiología mañana a las 10:30.",
+  "scheduledAt": "2026-12-18T15:30:00Z",
+  "status": "Pending",
+  "reviewedAt": null
+}
+```
+
+- `type`: `Appointment`, `Medication`, `Therapy`, `ExamResult`, `Other`. `status`: `Pending`, `Sent`, `Reviewed`,
+  `Cancelled`.
+- A new reminder is `Pending` or `Sent` and its `scheduledAt` cannot be in the past (5 minutes of tolerance; 400).
+- PUT replaces the reminder: `Reviewed` sets `reviewedAt`; `Pending`/`Sent` → `Cancelled` cancels it (there is no
+  DELETE). `Reviewed` and `Cancelled` are final (409).
+- On PUT, `scheduledAt` is compared as an instant with 1 second of tolerance and is checked against the past only when
+  it changes, so an overdue reminder can still be reviewed or cancelled sending back the value it received.
+- **Design decision:** the automatic reminders of appointments and exams (US25) are created by the frontend
+  (`syncAutomaticReminders`), which also cancels them when the activity ends. The API does not generate them, so they
+  are never duplicated.
+
+### Notifications – `/notifications`
+
+Notifications are personal: only the recipient (or an Admin) lists them (`?recipientUserId=` must be the token user,
+plus optional `?status=`), reads them and marks them as read.
+
+```json
+{
+  "id": 1,
+  "recipientUserId": 2,
+  "olderAdultId": 1,
+  "type": "ExamUpdate",
+  "title": "Nuevo examen",
+  "message": "Se registró el examen Perfil lipídico.",
+  "status": "Sent",
+  "createdAt": "2026-11-11T15:00:00Z",
+  "readAt": null
+}
+```
+
+- `type`: `HealthUpdate`, `AppointmentUpdate`, `ExamUpdate`, `Emergency`, `Invitation`. `status`: `Pending`, `Sent`,
+  `Read`, `Failed`.
+- POST: only the owning caregiver of `olderAdultId`; the recipient must be that caregiver or a family member with an
+  active access (400 otherwise). A new notification is `Sent`; `createdAt` is set by the server.
+- PUT: only the recipient, with `"status": "Read"` (`readAt` is set by the server). The current status changes
+  nothing; any other change is 409. The other fields of the body are ignored.
+
+## 6. Subscriptions
 
 Plans are public. A user only reads and changes their **own** subscriptions and payments (`403` otherwise, also for
 administrators). Payments are charged with **Culqi**: the frontend gets a token with Culqi Checkout and the public key,
@@ -442,19 +509,19 @@ that approves every charge except tokens that contain the card `4000000000000002
 - `409` free plan or cancelled subscription · `502` Culqi not available (nothing charged or recorded).
 - `GET /payments?subscriptionId=7&subscriptionId=8` → payments of those subscriptions, newest first; without filters, every payment of the user.
 
-## 6. Error responses
+## 7. Error responses
 
 All errors are `application/problem+json` with a `message` field.
 
 | Status | When | Example `message` (`Accept-Language: es`) |
 |---|---|---|
-| 416 | Invalid body or parameters; the `errors` object lists each field | "La solicitud contiene valores no válidos." |
-| 417 | Missing or invalid token, wrong credentials, inactive account | "Se requiere autenticación para acceder a este recurso." |
-| 419 | The user cannot access or modify the resource | "No tienes acceso a este recurso." |
-| 420 | The resource does not exist | "No se encontró el signo vital." |
-| 418 | Culqi declined the charge (`POST /payments`) | Message from Culqi, e.g. "Su tarjeta no tiene fondos suficientes..." |
-| 425 | Duplicate profile or invitation, or an immutable field was changed | "No se puede cambiar el adulto mayor de un registro." |
-| 518 | The payment gateway is not available (nothing was charged) | "El servicio de pagos no está disponible en este momento." |
+| 424 | Invalid body or parameters; the `errors` object lists each field | "La solicitud contiene valores no válidos." |
+| 425 | Missing or invalid token, wrong credentials, inactive account | "Se requiere autenticación para acceder a este recurso." |
+| 427 | The user cannot access or modify the resource | "No tienes acceso a este recurso." |
+| 428 | The resource does not exist | "No se encontró el signo vital." |
+| 426 | Culqi declined the charge (`POST /payments`) | Message from Culqi, e.g. "Su tarjeta no tiene fondos suficientes..." |
+| 433 | Duplicate profile or invitation, or an immutable field was changed | "No se puede cambiar el adulto mayor de un registro." |
+| 526 | The payment gateway is not available (nothing was charged) | "El servicio de pagos no está disponible en este momento." |
 
 Validation error (`400`, `Accept-Language: en`):
 
@@ -469,6 +536,6 @@ Validation error (`400`, `Accept-Language: en`):
 
 Business rule: when a filter points to a resource that belongs to someone else or does not exist, the API answers `403` (not `404`) so it does not reveal what exists.
 
-## 7. Screenshots
+## 8. Screenshots
 
 Add one screenshot of Scalar per resource under `docs/api/img/` once the service is deployed, and reference them here.

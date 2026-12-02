@@ -45,4 +45,13 @@ public static class Messages
     public const string InvalidExamCategory = "The category must be Laboratory, MedicalImaging or Report.";
     public const string InvalidCareActivityType =
         "The activity type must be Observation, Medication, Feeding, Symptom or Therapy.";
+
+    public const string PlanningAccessForbidden = "You do not have access to the reminders of this older adult.";
+    public const string ReminderNotFound = "The reminder was not found.";
+    public const string ReminderScheduledAtInPast = "The reminder date and time must be in the future.";
+    public const string ReminderStatusTransitionNotAllowed =
+        "A reviewed or cancelled reminder cannot change its status.";
+    public const string NotificationAccessForbidden = "You do not have access to this notification.";
+    public const string NotificationRecipientWithoutAccess = "The recipient does not have access to this older adult.";
+    public const string NotificationStatusChangeNotAllowed = "A notification can only be marked as read.";
 }

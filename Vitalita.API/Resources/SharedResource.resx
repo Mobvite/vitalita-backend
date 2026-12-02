@@ -1311,4 +1311,196 @@
     <data name="MonitoringRecordAuthorProperty" xml:space="preserve">
         <value>IAM user that recorded it (from the token).</value>
     </data>
+    <data name="InvalidReminderType" xml:space="preserve">
+        <value>The type must be Appointment, Medication, Therapy, ExamResult or Other.</value>
+    </data>
+    <data name="InvalidReminderStatus" xml:space="preserve">
+        <value>The status must be Pending, Sent, Reviewed or Cancelled.</value>
+    </data>
+    <data name="ReminderMessageLength" xml:space="preserve">
+        <value>The message can have at most 500 characters.</value>
+    </data>
+    <data name="ReminderScheduledAtInPast" xml:space="preserve">
+        <value>The reminder date and time must be in the future.</value>
+    </data>
+    <data name="InvalidNewReminderStatus" xml:space="preserve">
+        <value>A new reminder must be Pending or Sent.</value>
+    </data>
+    <data name="ReminderStatusTransitionNotAllowed" xml:space="preserve">
+        <value>A reviewed or cancelled reminder cannot change its status.</value>
+    </data>
+    <data name="ReminderOlderAdultChangeNotAllowed" xml:space="preserve">
+        <value>The older adult of a reminder cannot be changed.</value>
+    </data>
+    <data name="ReminderNotFound" xml:space="preserve">
+        <value>The reminder was not found.</value>
+    </data>
+    <data name="PlanningAccessForbidden" xml:space="preserve">
+        <value>You do not have access to the reminders of this older adult.</value>
+    </data>
+    <data name="InvalidNotificationType" xml:space="preserve">
+        <value>The type must be HealthUpdate, AppointmentUpdate, ExamUpdate, Emergency or Invitation.</value>
+    </data>
+    <data name="InvalidNotificationStatus" xml:space="preserve">
+        <value>The status must be Pending, Sent, Read or Failed.</value>
+    </data>
+    <data name="NotificationTitleLength" xml:space="preserve">
+        <value>The title can have at most 100 characters.</value>
+    </data>
+    <data name="NotificationMessageLength" xml:space="preserve">
+        <value>The message can have at most 500 characters.</value>
+    </data>
+    <data name="NotificationRecipientWithoutAccess" xml:space="preserve">
+        <value>The recipient does not have access to this older adult.</value>
+    </data>
+    <data name="NotificationStatusChangeNotAllowed" xml:space="preserve">
+        <value>A notification can only be marked as read.</value>
+    </data>
+    <data name="NotificationNotFound" xml:space="preserve">
+        <value>The notification was not found.</value>
+    </data>
+    <data name="NotificationAccessForbidden" xml:space="preserve">
+        <value>You do not have access to this notification.</value>
+    </data>
+    <data name="PlanningGetRemindersSummary" xml:space="preserve">
+        <value>Get reminders</value>
+    </data>
+    <data name="PlanningGetRemindersDescription" xml:space="preserve">
+        <value>?olderAdultId= returns the reminders of that older adult sorted by scheduledAt (caregiver in charge, family member with an active access or administrator; 403 otherwise). Without filters, administrators only. ?status= and ?type= filter the results.</value>
+    </data>
+    <data name="PlanningGetReminderByIdSummary" xml:space="preserve">
+        <value>Get a reminder</value>
+    </data>
+    <data name="PlanningGetReminderByIdDescription" xml:space="preserve">
+        <value>404 when it does not exist; 403 when the requester cannot read its older adult.</value>
+    </data>
+    <data name="PlanningCreateReminderSummary" xml:space="preserve">
+        <value>Create a reminder</value>
+    </data>
+    <data name="PlanningCreateReminderDescription" xml:space="preserve">
+        <value>Only the caregiver in charge. userId is the token user. scheduledAt cannot be in the past (5 minutes of tolerance; 400) and status must be Pending or Sent. The automatic reminders of appointments and exams are created by the client (US25).</value>
+    </data>
+    <data name="PlanningUpdateReminderSummary" xml:space="preserve">
+        <value>Update, review or cancel a reminder</value>
+    </data>
+    <data name="PlanningUpdateReminderDescription" xml:space="preserve">
+        <value>Replaces the reminder. status Reviewed sets reviewedAt (by the server); Reviewed and Cancelled are final (409). scheduledAt is compared as an instant with 1 second of tolerance and is checked against the past only when it changes. olderAdultId cannot change (409).</value>
+    </data>
+    <data name="PlanningGetNotificationsSummary" xml:space="preserve">
+        <value>Get notifications</value>
+    </data>
+    <data name="PlanningGetNotificationsDescription" xml:space="preserve">
+        <value>?recipientUserId= returns the notifications of that user, newest first (only the user themselves or an administrator; 403 otherwise). Without filters, administrators only. ?status= filters the results.</value>
+    </data>
+    <data name="PlanningGetNotificationByIdSummary" xml:space="preserve">
+        <value>Get a notification</value>
+    </data>
+    <data name="PlanningGetNotificationByIdDescription" xml:space="preserve">
+        <value>404 when it does not exist; 403 when the requester is not its recipient.</value>
+    </data>
+    <data name="PlanningCreateNotificationSummary" xml:space="preserve">
+        <value>Send a notification</value>
+    </data>
+    <data name="PlanningCreateNotificationDescription" xml:space="preserve">
+        <value>Only the caregiver in charge of the older adult (403 otherwise). The recipient must be the caregiver in charge or a family member with an active access (400). A new notification is Sent; createdAt is set by the server.</value>
+    </data>
+    <data name="PlanningUpdateNotificationSummary" xml:space="preserve">
+        <value>Mark a notification as read</value>
+    </data>
+    <data name="PlanningUpdateNotificationDescription" xml:space="preserve">
+        <value>Only the recipient. Send status Read; readAt is set by the server. The current status changes nothing; any other change is 409. The other fields of the body are ignored.</value>
+    </data>
+    <data name="PlanningListResponse" xml:space="preserve">
+        <value>Matching records (a plain array, empty when there are none).</value>
+    </data>
+    <data name="PlanningItemResponse" xml:space="preserve">
+        <value>The record.</value>
+    </data>
+    <data name="PlanningCreatedResponse" xml:space="preserve">
+        <value>Created. The Location header points to the new record.</value>
+    </data>
+    <data name="PlanningUpdatedResponse" xml:space="preserve">
+        <value>The updated record.</value>
+    </data>
+    <data name="PlanningValidationErrorResponse" xml:space="preserve">
+        <value>Invalid data (validation problem with the errors per field).</value>
+    </data>
+    <data name="PlanningUnauthorizedResponse" xml:space="preserve">
+        <value>Missing, invalid or expired token.</value>
+    </data>
+    <data name="PlanningForbiddenResponse" xml:space="preserve">
+        <value>The requester cannot read or write this record.</value>
+    </data>
+    <data name="PlanningNotFoundResponse" xml:space="preserve">
+        <value>The record does not exist.</value>
+    </data>
+    <data name="PlanningConflictResponse" xml:space="preserve">
+        <value>The status cannot change from a final state, or the older adult of a reminder cannot be changed.</value>
+    </data>
+    <data name="PlanningServerErrorResponse" xml:space="preserve">
+        <value>Unexpected server error.</value>
+    </data>
+    <data name="PlanningReminderResourceSchema" xml:space="preserve">
+        <value>Reminder of an older adult.</value>
+    </data>
+    <data name="PlanningSaveReminderResourceSchema" xml:space="preserve">
+        <value>Data to create or replace a reminder.</value>
+    </data>
+    <data name="PlanningNotificationResourceSchema" xml:space="preserve">
+        <value>Notification of a user about an older adult.</value>
+    </data>
+    <data name="PlanningCreateNotificationResourceSchema" xml:space="preserve">
+        <value>Data to send a notification.</value>
+    </data>
+    <data name="PlanningUpdateNotificationResourceSchema" xml:space="preserve">
+        <value>Status of a notification (Read to mark it as read).</value>
+    </data>
+    <data name="PlanningIdProperty" xml:space="preserve">
+        <value>Identifier.</value>
+    </data>
+    <data name="PlanningOlderAdultIdProperty" xml:space="preserve">
+        <value>Older adult related.</value>
+    </data>
+    <data name="PlanningUserIdProperty" xml:space="preserve">
+        <value>IAM user that created and receives the reminder (from the token).</value>
+    </data>
+    <data name="PlanningRelatedRecordIdProperty" xml:space="preserve">
+        <value>Appointment or exam that created it (null for a personal reminder).</value>
+    </data>
+    <data name="PlanningScheduledAtProperty" xml:space="preserve">
+        <value>UTC instant when the reminder must be shown.</value>
+    </data>
+    <data name="PlanningReviewedAtProperty" xml:space="preserve">
+        <value>UTC instant when it was reviewed (set by the server).</value>
+    </data>
+    <data name="PlanningReminderTypeProperty" xml:space="preserve">
+        <value>Type: Appointment, Medication, Therapy, ExamResult or Other.</value>
+    </data>
+    <data name="PlanningReminderStatusProperty" xml:space="preserve">
+        <value>State: Pending, Sent, Reviewed or Cancelled (the last two are final).</value>
+    </data>
+    <data name="PlanningReminderMessageProperty" xml:space="preserve">
+        <value>Text of the reminder.</value>
+    </data>
+    <data name="PlanningRecipientUserIdProperty" xml:space="preserve">
+        <value>IAM user that receives the notification.</value>
+    </data>
+    <data name="PlanningTitleProperty" xml:space="preserve">
+        <value>Short title.</value>
+    </data>
+    <data name="PlanningNotificationMessageProperty" xml:space="preserve">
+        <value>Detail of the notification.</value>
+    </data>
+    <data name="PlanningNotificationTypeProperty" xml:space="preserve">
+        <value>Type: HealthUpdate, AppointmentUpdate, ExamUpdate, Emergency or Invitation.</value>
+    </data>
+    <data name="PlanningNotificationStatusProperty" xml:space="preserve">
+        <value>State: Pending, Sent, Read or Failed.</value>
+    </data>
+    <data name="PlanningCreatedAtProperty" xml:space="preserve">
+        <value>UTC instant when it was created (set by the server).</value>
+    </data>
+    <data name="PlanningReadAtProperty" xml:space="preserve">
+        <value>UTC instant when it was read (set by the server).</value>
+    </data>
 </root>

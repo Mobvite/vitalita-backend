@@ -31,6 +31,12 @@ using Vitalita.API.Monitoring.Application.Internal.QueryServices;
 using Vitalita.API.Monitoring.Application.Services;
 using Vitalita.API.Monitoring.Domain.Repositories;
 using Vitalita.API.Monitoring.Infrastructure.Persistence.EFC.Repositories;
+using Vitalita.API.Planning.Application.Internal.CommandServices;
+using Vitalita.API.Planning.Application.Internal.Policies;
+using Vitalita.API.Planning.Application.Internal.QueryServices;
+using Vitalita.API.Planning.Application.Services;
+using Vitalita.API.Planning.Domain.Repositories;
+using Vitalita.API.Planning.Infrastructure.Persistence.EFC.Repositories;
 using Vitalita.API.Profiles.Application.Internal.CommandServices;
 using Vitalita.API.Profiles.Application.Internal.Policies;
 using Vitalita.API.Profiles.Application.Internal.QueryServices;
@@ -54,6 +60,11 @@ using Vitalita.API.Shared.Infrastructure.Time;
 using Vitalita.API.Shared.Interfaces.REST.Transform;
 using Vitalita.API.Subscriptions.Infrastructure.Interfaces.ASP.Configuration.Extensions;
 using MonitoringOpenApiAssembler = Vitalita.API.Monitoring.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
+using PlanningOpenApiAssembler = Vitalita.API.Planning.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
+using PlanningExternalProfilesService =
+    Vitalita.API.Planning.Application.Internal.OutboundServices.ExternalProfilesService;
+using IPlanningExternalProfilesService =
+    Vitalita.API.Planning.Application.Internal.OutboundServices.IExternalProfilesService;
 using ProfilesOpenApiAssembler = Vitalita.API.Profiles.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
 
 const string frontendCorsPolicy = "AllowFrontend";
@@ -134,6 +145,8 @@ try
         options.AddSchemaTransformer(ProfilesOpenApiAssembler.TransformSchemaAsync);
         options.AddOperationTransformer(MonitoringOpenApiAssembler.TransformOperationAsync);
         options.AddSchemaTransformer(MonitoringOpenApiAssembler.TransformSchemaAsync);
+        options.AddOperationTransformer(PlanningOpenApiAssembler.TransformOperationAsync);
+        options.AddSchemaTransformer(PlanningOpenApiAssembler.TransformSchemaAsync);
         options.AddOperationTransformer(HealthOpenApiAssembler.TransformOperationAsync);
         options.AddSchemaTransformer(HealthOpenApiAssembler.TransformSchemaAsync);
     });
@@ -262,6 +275,16 @@ try
     builder.Services.AddScoped<IMedicalExamQueryService, MedicalExamQueryService>();
     builder.Services.AddScoped<ICareActivityCommandService, CareActivityCommandService>();
     builder.Services.AddScoped<ICareActivityQueryService, CareActivityQueryService>();
+
+    // Planning bounded context.
+    builder.Services.AddScoped<IReminderRepository, ReminderRepository>();
+    builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+    builder.Services.AddScoped<IPlanningExternalProfilesService, PlanningExternalProfilesService>();
+    builder.Services.AddScoped<PlanningAccessPolicy>();
+    builder.Services.AddScoped<IReminderCommandService, ReminderCommandService>();
+    builder.Services.AddScoped<IReminderQueryService, ReminderQueryService>();
+    builder.Services.AddScoped<INotificationCommandService, NotificationCommandService>();
+    builder.Services.AddScoped<INotificationQueryService, NotificationQueryService>();
 
     // Subscriptions bounded context (plans, subscriptions and Culqi payments).
     builder.Services.AddSubscriptionsContext(builder.Configuration);

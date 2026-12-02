@@ -106,6 +106,7 @@ by earlier runs. Data accumulates in `vitalita_test`; drop and recreate the data
 | `ProfilesEndpointsTests` | `POST`/`GET /caregiver-profiles` (`?userId=`, admin list, `/{id}`), `POST`/`PUT`/`GET /older-adults` (`?caregiverId=`, `?id=` batch, `/{id}`), `POST /family-access`, `GET /family-access?invitationCode=` (public), `GET /family-access?familyMemberId=&status=`, `PUT /family-access/{id}` (acceptance), `POST`/`GET /family-member-profiles` (`?id=`) |
 | `MonitoringEndpointsTests` | `POST`/`PUT`/`GET /daily-reports` (`?olderAdultId=`, `/{id}`), `POST`/`GET /vital-signs` (`?olderAdultId=`, `/{id}`), `POST`/`PUT`/`GET /medications` (`?olderAdultId=&active=`, admin list) |
 | `MonitoringRecordsEndpointsTests` | `POST`/`PUT`/`GET /medication-administrations` (`?olderAdultId=&medicationId=`, duplicated dose), `/medical-appointments` (`?status=`, final statuses), `/medical-exams` (`?category=&status=`, result required), `/care-activities` (`?activityType=`, author from the token), family read-only and 403 for others |
+| `PlanningEndpointsTests` | `POST`/`PUT`/`GET /reminders` (`?olderAdultId=&status=&type=`, past date, overdue review and cancel with the echoed `scheduledAt`, final statuses), `POST`/`PUT`/`GET /notifications` (`?recipientUserId=&status=`, recipient without access, read by the recipient only) |
 | `LocalizationTests` | `Accept-Language: en`/`es` on `POST /authentication/sign-up` (validation), `GET /daily-reports` (business 403) and `GET /authentication/me` (framework 401) |
 
 Each test checks the status code, the key JSON fields and, for errors, the `application/problem+json` content type and
@@ -246,6 +247,25 @@ Full flow against a running API (needs `curl` and `jq`):
 ```bash
 ./scripts/monitoring-flow.sh                     # API_URL=http://localhost:5240 by default
 ```
+
+## Planning
+
+Endpoints: `/api/v1/reminders` and `/api/v1/notifications`. Each one has `GET` (list), `GET /{id}`, `POST` and
+`PUT /{id}`; there is no `DELETE` (a reminder is cancelled with `status: Cancelled`).
+
+- Reminders follow the Monitoring rules: the caregiver in charge writes, family members with an `Active` access read,
+  others get `403`. Lists: `?olderAdultId=` plus optional `?status=` and `?type=`, sorted by `scheduledAt`.
+- A new reminder is `Pending` or `Sent` and cannot be in the past (5 minutes of tolerance). On `PUT`, `scheduledAt` is
+  compared as an instant with 1 second of tolerance and checked again only when it changes, so overdue reminders can
+  be reviewed or cancelled. `Reviewed` and `Cancelled` are final (`409`).
+- `userId`, `reviewedAt`, `createdAt` and `readAt` are set by the server; the values sent by the client are ignored.
+- Notifications are personal: only the recipient lists them (`?recipientUserId=` = token user) and marks them as read
+  (`status: Read`). Only the caregiver in charge sends them, and only to users with access to the older adult (`400`
+  otherwise).
+- **Design decision:** the automatic reminders of appointments and exams (US25) live in the frontend
+  (`syncAutomaticReminders`), which creates them and cancels them when the activity ends. The API does not generate
+  them, to avoid duplicates. There is no `/calendar` endpoint: the frontend builds the calendar (US33) from
+  appointments, therapies and reminders.
 
 ## Conventions
 

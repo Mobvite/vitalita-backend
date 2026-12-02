@@ -1311,4 +1311,196 @@
     <data name="MonitoringRecordAuthorProperty" xml:space="preserve">
         <value>Usuario de IAM que lo registró (del token).</value>
     </data>
+    <data name="InvalidReminderType" xml:space="preserve">
+        <value>El tipo debe ser Appointment, Medication, Therapy, ExamResult u Other.</value>
+    </data>
+    <data name="InvalidReminderStatus" xml:space="preserve">
+        <value>El estado debe ser Pending, Sent, Reviewed o Cancelled.</value>
+    </data>
+    <data name="ReminderMessageLength" xml:space="preserve">
+        <value>El mensaje puede tener como máximo 500 caracteres.</value>
+    </data>
+    <data name="ReminderScheduledAtInPast" xml:space="preserve">
+        <value>La fecha y hora del recordatorio deben estar en el futuro.</value>
+    </data>
+    <data name="InvalidNewReminderStatus" xml:space="preserve">
+        <value>Un recordatorio nuevo debe estar en Pending o Sent.</value>
+    </data>
+    <data name="ReminderStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Un recordatorio revisado o cancelado no puede cambiar de estado.</value>
+    </data>
+    <data name="ReminderOlderAdultChangeNotAllowed" xml:space="preserve">
+        <value>No se puede cambiar el adulto mayor de un recordatorio.</value>
+    </data>
+    <data name="ReminderNotFound" xml:space="preserve">
+        <value>No se encontró el recordatorio.</value>
+    </data>
+    <data name="PlanningAccessForbidden" xml:space="preserve">
+        <value>No tienes acceso a los recordatorios de este adulto mayor.</value>
+    </data>
+    <data name="InvalidNotificationType" xml:space="preserve">
+        <value>El tipo debe ser HealthUpdate, AppointmentUpdate, ExamUpdate, Emergency o Invitation.</value>
+    </data>
+    <data name="InvalidNotificationStatus" xml:space="preserve">
+        <value>El estado debe ser Pending, Sent, Read o Failed.</value>
+    </data>
+    <data name="NotificationTitleLength" xml:space="preserve">
+        <value>El título puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="NotificationMessageLength" xml:space="preserve">
+        <value>El mensaje puede tener como máximo 500 caracteres.</value>
+    </data>
+    <data name="NotificationRecipientWithoutAccess" xml:space="preserve">
+        <value>El destinatario no tiene acceso a este adulto mayor.</value>
+    </data>
+    <data name="NotificationStatusChangeNotAllowed" xml:space="preserve">
+        <value>Una notificación solo se puede marcar como leída.</value>
+    </data>
+    <data name="NotificationNotFound" xml:space="preserve">
+        <value>No se encontró la notificación.</value>
+    </data>
+    <data name="NotificationAccessForbidden" xml:space="preserve">
+        <value>No tienes acceso a esta notificación.</value>
+    </data>
+    <data name="PlanningGetRemindersSummary" xml:space="preserve">
+        <value>Obtener recordatorios</value>
+    </data>
+    <data name="PlanningGetRemindersDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve los recordatorios de ese adulto mayor ordenados por scheduledAt (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?status= y ?type= filtran los resultados.</value>
+    </data>
+    <data name="PlanningGetReminderByIdSummary" xml:space="preserve">
+        <value>Obtener un recordatorio</value>
+    </data>
+    <data name="PlanningGetReminderByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="PlanningCreateReminderSummary" xml:space="preserve">
+        <value>Crear un recordatorio</value>
+    </data>
+    <data name="PlanningCreateReminderDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. userId es el usuario del token. scheduledAt no puede estar en el pasado (5 minutos de tolerancia; 400) y status debe ser Pending o Sent. Los recordatorios automáticos de citas y exámenes los crea el cliente (US25).</value>
+    </data>
+    <data name="PlanningUpdateReminderSummary" xml:space="preserve">
+        <value>Actualizar, revisar o cancelar un recordatorio</value>
+    </data>
+    <data name="PlanningUpdateReminderDescription" xml:space="preserve">
+        <value>Reemplaza el recordatorio. status Reviewed fija reviewedAt (lo pone el servidor); Reviewed y Cancelled son finales (409). scheduledAt se compara como instante con 1 segundo de tolerancia y solo se valida contra el pasado si cambia. olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="PlanningGetNotificationsSummary" xml:space="preserve">
+        <value>Obtener notificaciones</value>
+    </data>
+    <data name="PlanningGetNotificationsDescription" xml:space="preserve">
+        <value>?recipientUserId= devuelve las notificaciones de ese usuario, de la más reciente a la más antigua (solo el propio usuario o un administrador; 403 si no). Sin filtros, solo administradores. ?status= filtra los resultados.</value>
+    </data>
+    <data name="PlanningGetNotificationByIdSummary" xml:space="preserve">
+        <value>Obtener una notificación</value>
+    </data>
+    <data name="PlanningGetNotificationByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no es su destinatario.</value>
+    </data>
+    <data name="PlanningCreateNotificationSummary" xml:space="preserve">
+        <value>Enviar una notificación</value>
+    </data>
+    <data name="PlanningCreateNotificationDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo del adulto mayor (403 si no). El destinatario debe ser el cuidador a cargo o un familiar con acceso activo (400). Una notificación nueva queda en Sent; createdAt lo pone el servidor.</value>
+    </data>
+    <data name="PlanningUpdateNotificationSummary" xml:space="preserve">
+        <value>Marcar una notificación como leída</value>
+    </data>
+    <data name="PlanningUpdateNotificationDescription" xml:space="preserve">
+        <value>Solo el destinatario. Envía status Read; readAt lo pone el servidor. El estado actual no cambia nada; cualquier otro cambio es 409. Los demás campos del cuerpo se ignoran.</value>
+    </data>
+    <data name="PlanningListResponse" xml:space="preserve">
+        <value>Registros que coinciden (un arreglo simple, vacío si no hay).</value>
+    </data>
+    <data name="PlanningItemResponse" xml:space="preserve">
+        <value>El registro.</value>
+    </data>
+    <data name="PlanningCreatedResponse" xml:space="preserve">
+        <value>Creado. El encabezado Location apunta al nuevo registro.</value>
+    </data>
+    <data name="PlanningUpdatedResponse" xml:space="preserve">
+        <value>El registro actualizado.</value>
+    </data>
+    <data name="PlanningValidationErrorResponse" xml:space="preserve">
+        <value>Datos inválidos (problema de validación con los errores por campo).</value>
+    </data>
+    <data name="PlanningUnauthorizedResponse" xml:space="preserve">
+        <value>Token ausente, inválido o vencido.</value>
+    </data>
+    <data name="PlanningForbiddenResponse" xml:space="preserve">
+        <value>El solicitante no puede leer ni escribir este registro.</value>
+    </data>
+    <data name="PlanningNotFoundResponse" xml:space="preserve">
+        <value>El registro no existe.</value>
+    </data>
+    <data name="PlanningConflictResponse" xml:space="preserve">
+        <value>El estado no puede salir de un estado final, o no se puede cambiar el adulto mayor de un recordatorio.</value>
+    </data>
+    <data name="PlanningServerErrorResponse" xml:space="preserve">
+        <value>Error inesperado del servidor.</value>
+    </data>
+    <data name="PlanningReminderResourceSchema" xml:space="preserve">
+        <value>Recordatorio de un adulto mayor.</value>
+    </data>
+    <data name="PlanningSaveReminderResourceSchema" xml:space="preserve">
+        <value>Datos para crear o reemplazar un recordatorio.</value>
+    </data>
+    <data name="PlanningNotificationResourceSchema" xml:space="preserve">
+        <value>Notificación de un usuario sobre un adulto mayor.</value>
+    </data>
+    <data name="PlanningCreateNotificationResourceSchema" xml:space="preserve">
+        <value>Datos para enviar una notificación.</value>
+    </data>
+    <data name="PlanningUpdateNotificationResourceSchema" xml:space="preserve">
+        <value>Estado de una notificación (Read para marcarla como leída).</value>
+    </data>
+    <data name="PlanningIdProperty" xml:space="preserve">
+        <value>Identificador.</value>
+    </data>
+    <data name="PlanningOlderAdultIdProperty" xml:space="preserve">
+        <value>Adulto mayor relacionado.</value>
+    </data>
+    <data name="PlanningUserIdProperty" xml:space="preserve">
+        <value>Usuario de IAM que creó y recibe el recordatorio (del token).</value>
+    </data>
+    <data name="PlanningRelatedRecordIdProperty" xml:space="preserve">
+        <value>Cita o examen que lo creó (null para un recordatorio personal).</value>
+    </data>
+    <data name="PlanningScheduledAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se debe mostrar el recordatorio.</value>
+    </data>
+    <data name="PlanningReviewedAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se revisó (lo pone el servidor).</value>
+    </data>
+    <data name="PlanningReminderTypeProperty" xml:space="preserve">
+        <value>Tipo: Appointment, Medication, Therapy, ExamResult u Other.</value>
+    </data>
+    <data name="PlanningReminderStatusProperty" xml:space="preserve">
+        <value>Estado: Pending, Sent, Reviewed o Cancelled (los dos últimos son finales).</value>
+    </data>
+    <data name="PlanningReminderMessageProperty" xml:space="preserve">
+        <value>Texto del recordatorio.</value>
+    </data>
+    <data name="PlanningRecipientUserIdProperty" xml:space="preserve">
+        <value>Usuario de IAM que recibe la notificación.</value>
+    </data>
+    <data name="PlanningTitleProperty" xml:space="preserve">
+        <value>Título corto.</value>
+    </data>
+    <data name="PlanningNotificationMessageProperty" xml:space="preserve">
+        <value>Detalle de la notificación.</value>
+    </data>
+    <data name="PlanningNotificationTypeProperty" xml:space="preserve">
+        <value>Tipo: HealthUpdate, AppointmentUpdate, ExamUpdate, Emergency o Invitation.</value>
+    </data>
+    <data name="PlanningNotificationStatusProperty" xml:space="preserve">
+        <value>Estado: Pending, Sent, Read o Failed.</value>
+    </data>
+    <data name="PlanningCreatedAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se creó (lo pone el servidor).</value>
+    </data>
+    <data name="PlanningReadAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se leyó (lo pone el servidor).</value>
+    </data>
 </root>

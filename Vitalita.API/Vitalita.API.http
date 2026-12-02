@@ -545,6 +545,101 @@ Authorization: Bearer {{outsiderSignIn.response.body.token}}
 }
 
 ### ---------------------------------------------------------------------------------------------------------------
+### Planning. The requests below use the caregiver signed in with "signIn", the older adult created with
+### "olderAdult" and the caregiver "outsiderSignIn" (not in charge). The automatic reminders of appointments and
+### exams are created by the frontend (US25); the API stores them like any other reminder.
+### ---------------------------------------------------------------------------------------------------------------
+
+### Planning: create a reminder (userId comes from the token; scheduledAt must be in the future: 400 otherwise)
+# @name reminder
+POST {{host}}/api/v1/reminders
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "relatedRecordId": {{appointment.response.body.id}},
+  "type": "Appointment",
+  "message": "Cita de Cardiología mañana a las 10:30.",
+  "scheduledAt": "2027-01-18T15:30:00Z",
+  "status": "Pending"
+}
+
+### Planning: a reminder in the past. 400 with errors.scheduledAt
+POST {{host}}/api/v1/reminders
+Content-Type: application/json
+Accept-Language: es
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "type": "Other",
+  "message": "Comprar pañales.",
+  "scheduledAt": "2026-01-01T15:00:00Z",
+  "status": "Pending"
+}
+
+### Planning: reminders of an older adult sorted by scheduledAt (?status= and ?type= filter the list)
+GET {{host}}/api/v1/reminders?olderAdultId={{olderAdult.response.body.id}}&status=Pending
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Planning: mark the reminder as reviewed (reviewedAt is set by the server; Reviewed and Cancelled are final: 409).
+### Send back the scheduledAt you received: it is compared as an instant and only checked when it changes
+PUT {{host}}/api/v1/reminders/{{reminder.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "relatedRecordId": {{appointment.response.body.id}},
+  "type": "Appointment",
+  "message": "Cita de Cardiología mañana a las 10:30.",
+  "scheduledAt": "{{reminder.response.body.scheduledAt}}",
+  "status": "Reviewed"
+}
+
+### Planning: 403 for a caregiver that is not in charge
+GET {{host}}/api/v1/reminders?olderAdultId={{olderAdult.response.body.id}}
+Accept: application/json
+Accept-Language: es
+Authorization: Bearer {{outsiderSignIn.response.body.token}}
+
+### Planning: send a notification to the caregiver in charge (recipients must have access to the older adult: 400
+### otherwise). Usually the recipient is a family member with an active access
+# @name notification
+POST {{host}}/api/v1/notifications
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "recipientUserId": {{signIn.response.body.id}},
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "type": "ExamUpdate",
+  "title": "Nuevo examen",
+  "message": "Se registró el examen Perfil lipídico."
+}
+
+### Planning: my notifications, newest first (403 for another recipientUserId; ?status= filters the list)
+GET {{host}}/api/v1/notifications?recipientUserId={{signIn.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Planning: mark it as read (only the recipient; readAt is set by the server; the other fields are ignored)
+PUT {{host}}/api/v1/notifications/{{notification.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "status": "Read"
+}
+
+### Planning: 403 when another user reads my notifications
+GET {{host}}/api/v1/notifications?recipientUserId={{signIn.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{outsiderSignIn.response.body.token}}
+
+### ---------------------------------------------------------------------------------------------------------------
 ### Subscriptions. The requests below use the caregiver signed in with "signIn".
 ### Without Culqi:SecretKey the gateway is simulated: tokens with 4000000000000002 are rejected, the rest approved.
 ### With a Culqi key, replace the tokens with real ones from Culqi Checkout (they are single-use).
