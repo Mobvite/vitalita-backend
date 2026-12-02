@@ -26,7 +26,7 @@ namespace Vitalita.API.Monitoring.Interfaces.REST;
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]
-[Tags("Medical exams")]
+[Tags("Medical Exams")]
 public class MedicalExamsController(
     IMedicalExamCommandService commandService,
     IMedicalExamQueryService queryService,

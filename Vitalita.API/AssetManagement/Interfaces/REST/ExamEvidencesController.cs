@@ -25,7 +25,7 @@ namespace Vitalita.API.AssetManagement.Interfaces.REST;
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]
-[Tags("Exam evidences")]
+[Tags("Exam Evidences")]
 public class ExamEvidencesController(
     IExamEvidenceCommandService commandService,
     IExamEvidenceQueryService queryService,

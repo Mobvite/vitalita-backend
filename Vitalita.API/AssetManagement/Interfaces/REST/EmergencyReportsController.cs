@@ -27,7 +27,7 @@ namespace Vitalita.API.AssetManagement.Interfaces.REST;
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]
-[Tags("Emergency reports")]
+[Tags("Emergency Reports")]
 public class EmergencyReportsController(
     IEmergencyReportCommandService commandService,
     IEmergencyReportQueryService queryService,

@@ -26,7 +26,7 @@ namespace Vitalita.API.Monitoring.Interfaces.REST;
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]
-[Tags("Medical appointments")]
+[Tags("Medical Appointments")]
 public class MedicalAppointmentsController(
     IMedicalAppointmentCommandService commandService,
     IMedicalAppointmentQueryService queryService,
