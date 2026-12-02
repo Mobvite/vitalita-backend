@@ -17,5 +17,6 @@ public static class CreateFamilyMemberProfileCommandFromResourceAssembler
     /// <returns>The command.</returns>
     public static CreateFamilyMemberProfileCommand ToCommandFromResource(Requester requester,
         SaveFamilyMemberProfileResource resource) =>
-        new(requester, resource.UserId!.Value, resource.FirstName, resource.LastName, resource.PhoneNumber);
+        new(requester, resource.UserId!.Value, resource.FirstName, resource.LastName, resource.PhoneNumber,
+            resource.PhotoUrl);
 }

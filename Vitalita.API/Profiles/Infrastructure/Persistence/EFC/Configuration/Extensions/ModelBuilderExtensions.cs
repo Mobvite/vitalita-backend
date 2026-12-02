@@ -55,6 +55,7 @@ public static class ModelBuilderExtensions
         entity.Property(profile => profile.FirstName).HasMaxLength(ProfileLimits.NameMaxLength).IsRequired();
         entity.Property(profile => profile.LastName).HasMaxLength(ProfileLimits.NameMaxLength).IsRequired();
         entity.Property(profile => profile.PhoneNumber).HasMaxLength(ProfileLimits.PhoneNumberMaxLength).IsRequired();
+        entity.Property(profile => profile.PhotoUrl).HasMaxLength(ProfileLimits.PhotoUrlMaxLength).IsRequired();
     }
 
     private static void ConfigureOlderAdult(EntityTypeBuilder<OlderAdult> entity)
