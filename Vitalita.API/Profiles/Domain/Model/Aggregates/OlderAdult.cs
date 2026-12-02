@@ -21,7 +21,7 @@ public class OlderAdult : IAuditableEntity
     /// </summary>
     protected OlderAdult()
     {
-        FirstName = LastName = DocumentNumber = BloodType = Observations = string.Empty;
+        FirstName = LastName = DocumentNumber = BloodType = Observations = PhotoUrl = string.Empty;
         Allergies = ChronicConditions = [];
         EmergencyContact = EmergencyContact.Empty;
     }
@@ -77,6 +77,9 @@ public class OlderAdult : IAuditableEntity
     /// <summary>Gets the follow-up status.</summary>
     public OlderAdultStatus Status { get; private set; }
 
+    /// <summary>Gets the photo URL (empty when there is no photo).</summary>
+    public string PhotoUrl { get; private set; }
+
     /// <inheritdoc />
     public DateTime? CreatedAt { get; set; }
 
@@ -123,6 +126,7 @@ public class OlderAdult : IAuditableEntity
         EmergencyContact = data.EmergencyContact ?? EmergencyContact.Empty;
         Observations = TextNormalizer.Clean(data.Observations);
         Status = data.Status;
+        PhotoUrl = TextNormalizer.Clean(data.PhotoUrl);
     }
 }
 
@@ -139,6 +143,7 @@ public class OlderAdult : IAuditableEntity
 /// <param name="EmergencyContact">Person to call in an emergency.</param>
 /// <param name="Observations">Care observations.</param>
 /// <param name="Status">Follow-up status.</param>
+/// <param name="PhotoUrl">Photo URL (empty or <c>null</c> when there is no photo).</param>
 public record OlderAdultData(
     string FirstName,
     string LastName,
@@ -149,4 +154,5 @@ public record OlderAdultData(
     IReadOnlyList<string> ChronicConditions,
     EmergencyContact? EmergencyContact,
     string? Observations,
-    OlderAdultStatus Status);
+    OlderAdultStatus Status,
+    string? PhotoUrl = null);

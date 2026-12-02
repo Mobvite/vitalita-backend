@@ -85,6 +85,7 @@ public static class ModelBuilderExtensions
             .HasMaxLength(ProfileLimits.ObservationsMaxLength).IsRequired();
         entity.Property(olderAdult => olderAdult.Status)
             .HasConversion<string>().HasMaxLength(ProfileLimits.EnumMaxLength).IsRequired();
+        entity.Property(olderAdult => olderAdult.PhotoUrl).HasMaxLength(ProfileLimits.PhotoUrlMaxLength).IsRequired();
     }
 
     private static void ConfigureFamilyAccess(EntityTypeBuilder<FamilyAccess> entity)

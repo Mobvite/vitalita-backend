@@ -63,4 +63,26 @@ public class OlderAdultTests
 
         Assert.Equal(OlderAdultStatus.Archived, olderAdult.Status);
     }
+
+    [Fact]
+    public void Constructor_WithoutPhoto_KeepsAnEmptyPhotoUrl()
+    {
+        var olderAdult = new OlderAdult(3, OlderAdultTestData.Valid(), Today);
+
+        Assert.Equal(string.Empty, olderAdult.PhotoUrl);
+    }
+
+    [Fact]
+    public void PhotoUrl_IsTrimmed_AndCanBeChangedOrRemovedOnUpdate()
+    {
+        const string photo = "https://res.cloudinary.com/demo/image/upload/v1/vitalita/older-adults/maria.jpg";
+        var olderAdult = new OlderAdult(3, OlderAdultTestData.Valid() with { PhotoUrl = $"  {photo} " }, Today);
+        Assert.Equal(photo, olderAdult.PhotoUrl);
+
+        olderAdult.Update(3, OlderAdultTestData.Valid() with { PhotoUrl = "https://example.com/maria-2.png" }, Today);
+        Assert.Equal("https://example.com/maria-2.png", olderAdult.PhotoUrl);
+
+        olderAdult.Update(3, OlderAdultTestData.Valid() with { PhotoUrl = null }, Today);
+        Assert.Equal(string.Empty, olderAdult.PhotoUrl);
+    }
 }

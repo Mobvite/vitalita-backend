@@ -18,6 +18,7 @@ namespace Vitalita.API.Profiles.Interfaces.REST.Resources;
 /// <param name="EmergencyContact">Person to call in an emergency.</param>
 /// <param name="Observations">Up to 1000 characters.</param>
 /// <param name="Status">Active (default on create), Inactive or Archived. Required on update.</param>
+/// <param name="PhotoUrl">Empty, or an <c>http(s)</c> URL of up to 500 characters.</param>
 public record SaveOlderAdultResource(
     [Required(ErrorMessage = "RequiredField")]
     [Range(1, int.MaxValue, ErrorMessage = "InvalidIdentifier")]
@@ -45,4 +46,7 @@ public record SaveOlderAdultResource(
     string? Observations = null,
     [AllowedValues(null, nameof(OlderAdultStatus.Active), nameof(OlderAdultStatus.Inactive),
         nameof(OlderAdultStatus.Archived), ErrorMessage = "InvalidOlderAdultStatus")]
-    string? Status = null);
+    string? Status = null,
+    [StringLength(ProfileLimits.PhotoUrlMaxLength, ErrorMessage = "PhotoUrlFormat")]
+    [RegularExpression(ProfileLimits.PhotoUrlPattern, ErrorMessage = "PhotoUrlFormat")]
+    string? PhotoUrl = null);

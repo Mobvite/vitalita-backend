@@ -203,11 +203,13 @@ POST and PUT bodies are the same object as the response, **without `id`**.
   "chronicConditions": ["Hipertensión arterial", "Diabetes tipo 2"],
   "emergencyContact": { "name": "Renzo Rodríguez", "phoneNumber": "987111222", "relationship": "Son" },
   "observations": "Requiere asistencia para caminar distancias largas.",
-  "status": "Active"
+  "status": "Active",
+  "photoUrl": ""
 }
 ```
 
 `status`: `Active`, `Inactive` or `Archived` (there is no DELETE; an older adult is archived with a PUT). `caregiverId` cannot be changed (409).
+`photoUrl` is optional: empty, or an `http(s)` URL of up to 500 characters (same rule as the caregiver photo).
 
 ### Family access (invitations) – `/family-access`
 
