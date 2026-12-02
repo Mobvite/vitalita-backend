@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Vitalita.API.AssetManagement.Infrastructure.Persistence.EFC.Configuration.Extensions;
 using Vitalita.API.IAM.Infrastructure.Persistence.EFC.Configuration.Extensions;
 using Vitalita.API.Monitoring.Infrastructure.Persistence.EFC.Configuration.Extensions;
 using Vitalita.API.Planning.Infrastructure.Persistence.EFC.Configuration.Extensions;
@@ -44,6 +45,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         builder.ApplyMonitoringConfiguration();
         builder.ApplySubscriptionsConfiguration();
         builder.ApplyPlanningConfiguration();
+        builder.ApplyAssetManagementConfiguration();
 
         builder.UseSnakeCaseNamingConvention();
     }

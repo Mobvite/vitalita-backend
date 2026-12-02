@@ -54,4 +54,15 @@ public static class Messages
     public const string NotificationAccessForbidden = "You do not have access to this notification.";
     public const string NotificationRecipientWithoutAccess = "The recipient does not have access to this older adult.";
     public const string NotificationStatusChangeNotAllowed = "A notification can only be marked as read.";
+
+    public const string AssetAccessForbidden = "You do not have access to the files of this older adult.";
+    public const string UnsupportedFileType =
+        "The file type must be image/jpeg, image/png, image/webp or application/pdf.";
+    public const string InvalidCloudinaryUrl =
+        "The URL must be an https Cloudinary URL (https://res.cloudinary.com/...).";
+    public const string DuplicateEvidence = "This file is already linked to the exam.";
+    public const string EvidenceAssetNotFound = "The file does not exist for the older adult of the exam.";
+    public const string AssetOlderAdultChangeNotAllowed = "The older adult of a file or report cannot be changed.";
+    public const string EmergencyReportStatusTransitionNotAllowed =
+        "A generated or failed emergency report cannot change its status.";
 }

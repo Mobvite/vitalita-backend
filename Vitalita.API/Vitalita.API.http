@@ -640,6 +640,121 @@ Accept: application/json
 Authorization: Bearer {{outsiderSignIn.response.body.token}}
 
 ### ---------------------------------------------------------------------------------------------------------------
+### Asset Management. The browser uploads the file to Cloudinary (unsigned preset) and sends only its metadata:
+### storageUrl must be the secure_url (https://res.cloudinary.com/...). The requests below use "signIn", "olderAdult",
+### the exam "exam" and "outsiderSignIn".
+### ---------------------------------------------------------------------------------------------------------------
+
+### Asset Management: register the photo of an exam (contentType image/jpeg, image/png, image/webp or application/pdf)
+# @name clinicalAsset
+POST {{host}}/api/v1/clinical-assets
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "fileName": "perfil-lipidico.webp",
+  "storageUrl": "https://res.cloudinary.com/g195urb0/image/upload/v1790805236/vitalita/evidences/perfil-lipidico.webp",
+  "contentType": "image/webp",
+  "assetType": "ExamImage"
+}
+
+### Asset Management: a file type that is not accepted. 415 Unsupported Media Type (TS06)
+POST {{host}}/api/v1/clinical-assets
+Content-Type: application/json
+Accept-Language: es
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "fileName": "animacion.gif",
+  "storageUrl": "https://res.cloudinary.com/g195urb0/image/upload/v1/vitalita/evidences/animacion.gif",
+  "contentType": "image/gif",
+  "assetType": "ExamImage"
+}
+
+### Asset Management: files of an older adult (?assetType= filters the list)
+GET {{host}}/api/v1/clinical-assets?olderAdultId={{olderAdult.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Asset Management: rename the file (olderAdultId cannot change: 409)
+PUT {{host}}/api/v1/clinical-assets/{{clinicalAsset.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "fileName": "perfil-lipidico-diciembre.webp",
+  "storageUrl": "https://res.cloudinary.com/g195urb0/image/upload/v1790805236/vitalita/evidences/perfil-lipidico.webp",
+  "contentType": "image/webp",
+  "assetType": "ExamImage"
+}
+
+### Asset Management: link the file to the exam (same older adult; once per exam: 409)
+# @name evidence
+POST {{host}}/api/v1/exam-evidences
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "examId": {{exam.response.body.id}},
+  "assetId": {{clinicalAsset.response.body.id}},
+  "description": "Resultado entregado por el laboratorio."
+}
+
+### Asset Management: evidences of several exams (the ones the requester cannot read are left out)
+GET {{host}}/api/v1/exam-evidences?examId={{exam.response.body.id}}&examId=999999
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Asset Management: replace the description of the evidence (examId and assetId cannot change: 409)
+PUT {{host}}/api/v1/exam-evidences/{{evidence.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "examId": {{exam.response.body.id}},
+  "assetId": {{clinicalAsset.response.body.id}},
+  "description": "Colesterol LDL ligeramente elevado."
+}
+
+### Asset Management: record an emergency report. The browser builds the PDF first, so it arrives already Generated
+### (or Failed) and with fileUrl "" (no stored file). Family members with an active access can record it too
+# @name emergencyReport
+POST {{host}}/api/v1/emergency-reports
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "fileUrl": "",
+  "status": "Generated"
+}
+
+### Asset Management: emergency reports of an older adult, newest first (?status= filters the list)
+GET {{host}}/api/v1/emergency-reports?olderAdultId={{olderAdult.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Asset Management: update the report (only the author; Generated and Failed are final, so this returns 409)
+PUT {{host}}/api/v1/emergency-reports/{{emergencyReport.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "fileUrl": "",
+  "status": "Failed"
+}
+
+### Asset Management: 403 for a caregiver that is not in charge
+GET {{host}}/api/v1/clinical-assets?olderAdultId={{olderAdult.response.body.id}}
+Accept: application/json
+Accept-Language: es
+Authorization: Bearer {{outsiderSignIn.response.body.token}}
+
+### ---------------------------------------------------------------------------------------------------------------
 ### Subscriptions. The requests below use the caregiver signed in with "signIn".
 ### Without Culqi:SecretKey the gateway is simulated: tokens with 4000000000000002 are rejected, the rest approved.
 ### With a Culqi key, replace the tokens with real ones from Culqi Checkout (they are single-use).

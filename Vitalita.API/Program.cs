@@ -11,6 +11,12 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using Vitalita.API.AssetManagement.Application.Internal.CommandServices;
+using Vitalita.API.AssetManagement.Application.Internal.Policies;
+using Vitalita.API.AssetManagement.Application.Internal.QueryServices;
+using Vitalita.API.AssetManagement.Application.Services;
+using Vitalita.API.AssetManagement.Domain.Repositories;
+using Vitalita.API.AssetManagement.Infrastructure.Persistence.EFC.Repositories;
 using Vitalita.API.IAM.Application.Internal.CommandServices;
 using Vitalita.API.IAM.Application.Internal.OutboundServices;
 using Vitalita.API.IAM.Application.Internal.QueryServices;
@@ -31,6 +37,8 @@ using Vitalita.API.Monitoring.Application.Internal.QueryServices;
 using Vitalita.API.Monitoring.Application.Services;
 using Vitalita.API.Monitoring.Domain.Repositories;
 using Vitalita.API.Monitoring.Infrastructure.Persistence.EFC.Repositories;
+using Vitalita.API.Monitoring.Interfaces.ACL;
+using Vitalita.API.Monitoring.Interfaces.ACL.Services;
 using Vitalita.API.Planning.Application.Internal.CommandServices;
 using Vitalita.API.Planning.Application.Internal.Policies;
 using Vitalita.API.Planning.Application.Internal.QueryServices;
@@ -61,6 +69,15 @@ using Vitalita.API.Shared.Interfaces.REST.Transform;
 using Vitalita.API.Subscriptions.Infrastructure.Interfaces.ASP.Configuration.Extensions;
 using MonitoringOpenApiAssembler = Vitalita.API.Monitoring.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
 using PlanningOpenApiAssembler = Vitalita.API.Planning.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
+using AssetsOpenApiAssembler = Vitalita.API.AssetManagement.Interfaces.REST.Transform.LocalizedOpenApiAssembler;
+using AssetsExternalProfilesService =
+    Vitalita.API.AssetManagement.Application.Internal.OutboundServices.ExternalProfilesService;
+using IAssetsExternalProfilesService =
+    Vitalita.API.AssetManagement.Application.Internal.OutboundServices.IExternalProfilesService;
+using AssetsExternalMonitoringService =
+    Vitalita.API.AssetManagement.Application.Internal.OutboundServices.ExternalMonitoringService;
+using IAssetsExternalMonitoringService =
+    Vitalita.API.AssetManagement.Application.Internal.OutboundServices.IExternalMonitoringService;
 using PlanningExternalProfilesService =
     Vitalita.API.Planning.Application.Internal.OutboundServices.ExternalProfilesService;
 using IPlanningExternalProfilesService =
@@ -147,6 +164,8 @@ try
         options.AddSchemaTransformer(MonitoringOpenApiAssembler.TransformSchemaAsync);
         options.AddOperationTransformer(PlanningOpenApiAssembler.TransformOperationAsync);
         options.AddSchemaTransformer(PlanningOpenApiAssembler.TransformSchemaAsync);
+        options.AddOperationTransformer(AssetsOpenApiAssembler.TransformOperationAsync);
+        options.AddSchemaTransformer(AssetsOpenApiAssembler.TransformSchemaAsync);
         options.AddOperationTransformer(HealthOpenApiAssembler.TransformOperationAsync);
         options.AddSchemaTransformer(HealthOpenApiAssembler.TransformSchemaAsync);
     });
@@ -275,6 +294,7 @@ try
     builder.Services.AddScoped<IMedicalExamQueryService, MedicalExamQueryService>();
     builder.Services.AddScoped<ICareActivityCommandService, CareActivityCommandService>();
     builder.Services.AddScoped<ICareActivityQueryService, CareActivityQueryService>();
+    builder.Services.AddScoped<IMonitoringContextFacade, MonitoringContextFacade>();
 
     // Planning bounded context.
     builder.Services.AddScoped<IReminderRepository, ReminderRepository>();
@@ -285,6 +305,20 @@ try
     builder.Services.AddScoped<IReminderQueryService, ReminderQueryService>();
     builder.Services.AddScoped<INotificationCommandService, NotificationCommandService>();
     builder.Services.AddScoped<INotificationQueryService, NotificationQueryService>();
+
+    // Asset Management bounded context.
+    builder.Services.AddScoped<IClinicalAssetRepository, ClinicalAssetRepository>();
+    builder.Services.AddScoped<IExamEvidenceRepository, ExamEvidenceRepository>();
+    builder.Services.AddScoped<IEmergencyReportRepository, EmergencyReportRepository>();
+    builder.Services.AddScoped<IAssetsExternalProfilesService, AssetsExternalProfilesService>();
+    builder.Services.AddScoped<IAssetsExternalMonitoringService, AssetsExternalMonitoringService>();
+    builder.Services.AddScoped<AssetAccessPolicy>();
+    builder.Services.AddScoped<IClinicalAssetCommandService, ClinicalAssetCommandService>();
+    builder.Services.AddScoped<IClinicalAssetQueryService, ClinicalAssetQueryService>();
+    builder.Services.AddScoped<IExamEvidenceCommandService, ExamEvidenceCommandService>();
+    builder.Services.AddScoped<IExamEvidenceQueryService, ExamEvidenceQueryService>();
+    builder.Services.AddScoped<IEmergencyReportCommandService, EmergencyReportCommandService>();
+    builder.Services.AddScoped<IEmergencyReportQueryService, EmergencyReportQueryService>();
 
     // Subscriptions bounded context (plans, subscriptions and Culqi payments).
     builder.Services.AddSubscriptionsContext(builder.Configuration);

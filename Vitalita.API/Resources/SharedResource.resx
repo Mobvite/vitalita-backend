@@ -1503,4 +1503,226 @@
     <data name="PlanningReadAtProperty" xml:space="preserve">
         <value>UTC instant when it was read (set by the server).</value>
     </data>
+    <data name="FileNameLength" xml:space="preserve">
+        <value>The file name can have at most 255 characters.</value>
+    </data>
+    <data name="StorageUrlLength" xml:space="preserve">
+        <value>The URL can have at most 2048 characters.</value>
+    </data>
+    <data name="ContentTypeLength" xml:space="preserve">
+        <value>The file type can have at most 100 characters.</value>
+    </data>
+    <data name="InvalidAssetType" xml:space="preserve">
+        <value>The file type must be ExamImage, ClinicalDocument or EmergencyReport.</value>
+    </data>
+    <data name="InvalidCloudinaryUrl" xml:space="preserve">
+        <value>The URL must be an https Cloudinary URL (https://res.cloudinary.com/...).</value>
+    </data>
+    <data name="UnsupportedFileType" xml:space="preserve">
+        <value>The file type must be image/jpeg, image/png, image/webp or application/pdf.</value>
+    </data>
+    <data name="ClinicalAssetNotFound" xml:space="preserve">
+        <value>The file was not found.</value>
+    </data>
+    <data name="AssetAccessForbidden" xml:space="preserve">
+        <value>You do not have access to the files of this older adult.</value>
+    </data>
+    <data name="AssetOlderAdultChangeNotAllowed" xml:space="preserve">
+        <value>The older adult of a file or report cannot be changed.</value>
+    </data>
+    <data name="EvidenceDescriptionLength" xml:space="preserve">
+        <value>The description can have at most 500 characters.</value>
+    </data>
+    <data name="EvidenceExamNotFound" xml:space="preserve">
+        <value>The exam does not exist.</value>
+    </data>
+    <data name="EvidenceAssetNotFound" xml:space="preserve">
+        <value>The file does not exist for the older adult of the exam.</value>
+    </data>
+    <data name="EvidenceLinkChangeNotAllowed" xml:space="preserve">
+        <value>The exam and the file of an evidence cannot be changed.</value>
+    </data>
+    <data name="DuplicateEvidence" xml:space="preserve">
+        <value>This file is already linked to the exam.</value>
+    </data>
+    <data name="ExamEvidenceNotFound" xml:space="preserve">
+        <value>The evidence was not found.</value>
+    </data>
+    <data name="InvalidEmergencyReportStatus" xml:space="preserve">
+        <value>The status must be Pending, Generated or Failed.</value>
+    </data>
+    <data name="EmergencyReportStatusTransitionNotAllowed" xml:space="preserve">
+        <value>A generated or failed emergency report cannot change its status.</value>
+    </data>
+    <data name="EmergencyReportNotFound" xml:space="preserve">
+        <value>The emergency report was not found.</value>
+    </data>
+    <data name="AssetsGetClinicalAssetsSummary" xml:space="preserve">
+        <value>Get clinical assets</value>
+    </data>
+    <data name="AssetsGetClinicalAssetsDescription" xml:space="preserve">
+        <value>?olderAdultId= returns the files of that older adult (caregiver in charge, family member with an active access or administrator; 403 otherwise). Without filters, administrators only. ?assetType= filters by type.</value>
+    </data>
+    <data name="AssetsGetClinicalAssetByIdSummary" xml:space="preserve">
+        <value>Get a clinical asset</value>
+    </data>
+    <data name="AssetsGetClinicalAssetByIdDescription" xml:space="preserve">
+        <value>404 when it does not exist; 403 when the requester cannot read its older adult.</value>
+    </data>
+    <data name="AssetsCreateClinicalAssetSummary" xml:space="preserve">
+        <value>Register a clinical asset</value>
+    </data>
+    <data name="AssetsCreateClinicalAssetDescription" xml:space="preserve">
+        <value>Only the caregiver in charge. The browser uploads the file to Cloudinary and sends its metadata: storageUrl must be an https://res.cloudinary.com URL (400) and contentType image/jpeg, image/png, image/webp or application/pdf (415). uploadedAt is set by the server.</value>
+    </data>
+    <data name="AssetsUpdateClinicalAssetSummary" xml:space="preserve">
+        <value>Update a clinical asset</value>
+    </data>
+    <data name="AssetsUpdateClinicalAssetDescription" xml:space="preserve">
+        <value>Replaces the metadata with the same rules as the creation. Only the caregiver in charge; olderAdultId cannot change (409).</value>
+    </data>
+    <data name="AssetsGetExamEvidencesSummary" xml:space="preserve">
+        <value>Get exam evidences</value>
+    </data>
+    <data name="AssetsGetExamEvidencesDescription" xml:space="preserve">
+        <value>?examId=1&amp;examId=2 returns the evidences of those exams, leaving out the ones the requester cannot read. Without filters, administrators only.</value>
+    </data>
+    <data name="AssetsGetExamEvidenceByIdSummary" xml:space="preserve">
+        <value>Get an exam evidence</value>
+    </data>
+    <data name="AssetsGetExamEvidenceByIdDescription" xml:space="preserve">
+        <value>404 when it does not exist; 403 when the requester cannot read the older adult of its exam.</value>
+    </data>
+    <data name="AssetsCreateExamEvidenceSummary" xml:space="preserve">
+        <value>Link a file to an exam</value>
+    </data>
+    <data name="AssetsCreateExamEvidenceDescription" xml:space="preserve">
+        <value>Only the caregiver in charge of the older adult of the exam. The file must belong to the same older adult (400) and can be linked to an exam once (409).</value>
+    </data>
+    <data name="AssetsUpdateExamEvidenceSummary" xml:space="preserve">
+        <value>Update an exam evidence</value>
+    </data>
+    <data name="AssetsUpdateExamEvidenceDescription" xml:space="preserve">
+        <value>Replaces the description. Only the caregiver in charge; examId and assetId cannot change (409).</value>
+    </data>
+    <data name="AssetsGetEmergencyReportsSummary" xml:space="preserve">
+        <value>Get emergency reports</value>
+    </data>
+    <data name="AssetsGetEmergencyReportsDescription" xml:space="preserve">
+        <value>?olderAdultId= returns the reports of that older adult, newest first (caregiver in charge, family member with an active access or administrator; 403 otherwise). Without filters, administrators only. ?status= filters by status.</value>
+    </data>
+    <data name="AssetsGetEmergencyReportByIdSummary" xml:space="preserve">
+        <value>Get an emergency report</value>
+    </data>
+    <data name="AssetsGetEmergencyReportByIdDescription" xml:space="preserve">
+        <value>404 when it does not exist; 403 when the requester cannot read its older adult.</value>
+    </data>
+    <data name="AssetsCreateEmergencyReportSummary" xml:space="preserve">
+        <value>Record an emergency report</value>
+    </data>
+    <data name="AssetsCreateEmergencyReportDescription" xml:space="preserve">
+        <value>The caregiver in charge or a family member with an active access. generatedByUserId and generatedAt are set by the server. Any status is accepted (the browser builds the PDF first) and an empty or null fileUrl means no stored file.</value>
+    </data>
+    <data name="AssetsUpdateEmergencyReportSummary" xml:space="preserve">
+        <value>Update an emergency report</value>
+    </data>
+    <data name="AssetsUpdateEmergencyReportDescription" xml:space="preserve">
+        <value>Updates the status and the file. Only the author; Generated and Failed are final (409); olderAdultId cannot change (409).</value>
+    </data>
+    <data name="AssetsListResponse" xml:space="preserve">
+        <value>Matching records (a plain array, empty when there are none).</value>
+    </data>
+    <data name="AssetsItemResponse" xml:space="preserve">
+        <value>The record.</value>
+    </data>
+    <data name="AssetsCreatedResponse" xml:space="preserve">
+        <value>Created. The Location header points to the new record.</value>
+    </data>
+    <data name="AssetsUpdatedResponse" xml:space="preserve">
+        <value>The updated record.</value>
+    </data>
+    <data name="AssetsValidationErrorResponse" xml:space="preserve">
+        <value>Invalid data (validation problem with the errors per field).</value>
+    </data>
+    <data name="AssetsUnauthorizedResponse" xml:space="preserve">
+        <value>Missing, invalid or expired token.</value>
+    </data>
+    <data name="AssetsForbiddenResponse" xml:space="preserve">
+        <value>The requester cannot read or write the files of this older adult.</value>
+    </data>
+    <data name="AssetsNotFoundResponse" xml:space="preserve">
+        <value>The record does not exist.</value>
+    </data>
+    <data name="AssetsConflictResponse" xml:space="preserve">
+        <value>The older adult, the exam or the file cannot be changed, the file is already linked, or the status is final.</value>
+    </data>
+    <data name="AssetsUnsupportedMediaTypeResponse" xml:space="preserve">
+        <value>The file type is not image/jpeg, image/png, image/webp or application/pdf, or the body is not JSON.</value>
+    </data>
+    <data name="AssetsServerErrorResponse" xml:space="preserve">
+        <value>Unexpected server error.</value>
+    </data>
+    <data name="AssetsClinicalAssetResourceSchema" xml:space="preserve">
+        <value>Stored file of an older adult (the file lives in Cloudinary).</value>
+    </data>
+    <data name="AssetsSaveClinicalAssetResourceSchema" xml:space="preserve">
+        <value>Metadata to register or replace a stored file.</value>
+    </data>
+    <data name="AssetsExamEvidenceResourceSchema" xml:space="preserve">
+        <value>Link between a stored file and a medical exam.</value>
+    </data>
+    <data name="AssetsSaveExamEvidenceResourceSchema" xml:space="preserve">
+        <value>Data to link a file to an exam or replace its description.</value>
+    </data>
+    <data name="AssetsEmergencyReportResourceSchema" xml:space="preserve">
+        <value>Record of a generated emergency summary.</value>
+    </data>
+    <data name="AssetsSaveEmergencyReportResourceSchema" xml:space="preserve">
+        <value>Data to record or update an emergency report.</value>
+    </data>
+    <data name="AssetsIdProperty" xml:space="preserve">
+        <value>Identifier.</value>
+    </data>
+    <data name="AssetsOlderAdultIdProperty" xml:space="preserve">
+        <value>Older adult of the record.</value>
+    </data>
+    <data name="AssetsFileNameProperty" xml:space="preserve">
+        <value>Original file name.</value>
+    </data>
+    <data name="AssetsStorageUrlProperty" xml:space="preserve">
+        <value>secure_url returned by Cloudinary (https://res.cloudinary.com/...).</value>
+    </data>
+    <data name="AssetsContentTypeProperty" xml:space="preserve">
+        <value>MIME type: image/jpeg, image/png, image/webp or application/pdf.</value>
+    </data>
+    <data name="AssetsAssetTypeProperty" xml:space="preserve">
+        <value>Type: ExamImage, ClinicalDocument or EmergencyReport.</value>
+    </data>
+    <data name="AssetsUploadedAtProperty" xml:space="preserve">
+        <value>UTC instant when the file was registered (set by the server).</value>
+    </data>
+    <data name="AssetsUploadedByUserIdProperty" xml:space="preserve">
+        <value>IAM user that registered the file (from the token).</value>
+    </data>
+    <data name="AssetsExamIdProperty" xml:space="preserve">
+        <value>Medical exam (Monitoring).</value>
+    </data>
+    <data name="AssetsAssetIdProperty" xml:space="preserve">
+        <value>Stored file of the same older adult.</value>
+    </data>
+    <data name="AssetsDescriptionProperty" xml:space="preserve">
+        <value>Short description.</value>
+    </data>
+    <data name="AssetsGeneratedByUserIdProperty" xml:space="preserve">
+        <value>IAM user that generated the report (from the token).</value>
+    </data>
+    <data name="AssetsGeneratedAtProperty" xml:space="preserve">
+        <value>UTC instant of the generation (set by the server).</value>
+    </data>
+    <data name="AssetsFileUrlProperty" xml:space="preserve">
+        <value>Stored file: empty when the PDF was only downloaded, otherwise an https Cloudinary URL.</value>
+    </data>
+    <data name="AssetsStatusProperty" xml:space="preserve">
+        <value>State: Pending, Generated or Failed (Generated and Failed are final).</value>
+    </data>
 </root>

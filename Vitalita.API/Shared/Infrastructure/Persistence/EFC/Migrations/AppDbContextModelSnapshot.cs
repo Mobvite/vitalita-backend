@@ -20,6 +20,160 @@ namespace Vitalita.API.Shared.Infrastructure.Persistence.EFC.Migrations
                 .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("Vitalita.API.AssetManagement.Domain.Model.Aggregates.ClinicalAsset", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AssetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("asset_type");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<int>("OlderAdultId")
+                        .HasColumnType("int")
+                        .HasColumnName("older_adult_id");
+
+                    b.Property<string>("StorageUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("storage_url");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<int>("UploadedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("uploaded_by_user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clinical_assets");
+
+                    b.HasIndex("OlderAdultId")
+                        .HasDatabaseName("ix_clinical_assets_older_adult_id");
+
+                    b.ToTable("clinical_assets");
+                });
+
+            modelBuilder.Entity("Vitalita.API.AssetManagement.Domain.Model.Aggregates.EmergencyReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("file_url");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("generated_at");
+
+                    b.Property<int>("GeneratedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("generated_by_user_id");
+
+                    b.Property<int>("OlderAdultId")
+                        .HasColumnType("int")
+                        .HasColumnName("older_adult_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_emergency_reports");
+
+                    b.HasIndex("OlderAdultId")
+                        .HasDatabaseName("ix_emergency_reports_older_adult_id");
+
+                    b.ToTable("emergency_reports");
+                });
+
+            modelBuilder.Entity("Vitalita.API.AssetManagement.Domain.Model.Aggregates.ExamEvidence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int")
+                        .HasColumnName("asset_id");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("int")
+                        .HasColumnName("exam_id");
+
+                    b.Property<int>("OlderAdultId")
+                        .HasColumnType("int")
+                        .HasColumnName("older_adult_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_exam_evidences");
+
+                    b.HasIndex("OlderAdultId")
+                        .HasDatabaseName("ix_exam_evidences_older_adult_id");
+
+                    b.HasIndex("ExamId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_exam_evidences_exam_id_asset_id");
+
+                    b.ToTable("exam_evidences");
+                });
+
             modelBuilder.Entity("Vitalita.API.IAM.Domain.Model.Aggregates.User", b =>
                 {
                     b.Property<int>("Id")

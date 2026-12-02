@@ -77,15 +77,27 @@
 | 59 | GET | `/notifications/{id}` | Bearer (recipient) | US24 | 200 |
 | 60 | POST | `/notifications` | Bearer (owning caregiver) | US24 | 201 |
 | 61 | PUT | `/notifications/{id}` | Bearer (recipient, to mark it as read) | US24 | 200 |
-| 62 | GET | `/plans[?active=true]` | Public | US28 | 200 |
-| 63 | GET | `/plans/{id}` | Public | US28 | 200 |
-| 64 | GET | `/subscriptions[?userId=]` | Bearer (own) | US28 | 200 |
-| 65 | GET | `/subscriptions/{id}` | Bearer (owner) | US28 | 200 |
-| 66 | POST | `/subscriptions` | Bearer | US28 | 201 |
-| 67 | PUT | `/subscriptions/{id}` | Bearer (owner, to cancel) | US28 | 200 |
-| 68 | GET | `/payments[?subscriptionId=&subscriptionId=]` | Bearer (own subscriptions) | US38 | 200 |
-| 69 | GET | `/payments/{id}` | Bearer (owner) | US38 | 200 |
-| 70 | POST | `/payments` | Bearer (owner of the subscription) | US29 | 201 (402 when declined) |
+| 62 | GET | `/clinical-assets?olderAdultId=[&assetType=]` | Bearer | US19 | 200 |
+| 63 | GET | `/clinical-assets/{id}` | Bearer | US19 | 200 |
+| 64 | POST | `/clinical-assets` | Bearer (owning caregiver) | US19 | 201 (415 for other file types) |
+| 65 | PUT | `/clinical-assets/{id}` | Bearer (owning caregiver) | US19 | 200 |
+| 66 | GET | `/exam-evidences?examId=&examId=` | Bearer | US19 | 200 |
+| 67 | GET | `/exam-evidences/{id}` | Bearer | US19 | 200 |
+| 68 | POST | `/exam-evidences` | Bearer (owning caregiver) | US19 | 201 |
+| 69 | PUT | `/exam-evidences/{id}` | Bearer (owning caregiver) | US19 | 200 |
+| 70 | GET | `/emergency-reports?olderAdultId=[&status=]` | Bearer | US37 | 200 |
+| 71 | GET | `/emergency-reports/{id}` | Bearer | US37 | 200 |
+| 72 | POST | `/emergency-reports` | Bearer (owning caregiver or family with active access) | US37 | 201 |
+| 73 | PUT | `/emergency-reports/{id}` | Bearer (author) | US37 | 200 |
+| 74 | GET | `/plans[?active=true]` | Public | US28 | 200 |
+| 75 | GET | `/plans/{id}` | Public | US28 | 200 |
+| 76 | GET | `/subscriptions[?userId=]` | Bearer (own) | US28 | 200 |
+| 77 | GET | `/subscriptions/{id}` | Bearer (owner) | US28 | 200 |
+| 78 | POST | `/subscriptions` | Bearer | US28 | 201 |
+| 79 | PUT | `/subscriptions/{id}` | Bearer (owner, to cancel) | US28 | 200 |
+| 80 | GET | `/payments[?subscriptionId=&subscriptionId=]` | Bearer (own subscriptions) | US38 | 200 |
+| 81 | GET | `/payments/{id}` | Bearer (owner) | US38 | 200 |
+| 82 | POST | `/payments` | Bearer (owner of the subscription) | US29 | 201 (402 when declined) |
 
 Utility: `GET /health` (outside `/api/v1`, Public) returns `200 {"status":"Healthy"}`; it is used by the hosting platform.
 
@@ -446,7 +458,67 @@ plus optional `?status=`), reads them and marks them as read.
 - PUT: only the recipient, with `"status": "Read"` (`readAt` is set by the server). The current status changes
   nothing; any other change is 409. The other fields of the body are ignored.
 
-## 6. Subscriptions
+## 6. Asset Management
+
+The browser uploads evidence photos and documents to Cloudinary (unsigned upload preset) and sends only their metadata:
+the API stores the `secure_url`, never the file. Reading requires access to the older adult; writing requires the
+owning caregiver (with one exception for emergency reports, below).
+
+### Clinical assets – `/clinical-assets`
+
+```json
+{
+  "id": 1,
+  "olderAdultId": 1,
+  "fileName": "perfil-lipidico.webp",
+  "storageUrl": "https://res.cloudinary.com/g195urb0/image/upload/v1790805236/vitalita/evidences/perfil-lipidico.webp",
+  "contentType": "image/webp",
+  "assetType": "ExamImage",
+  "uploadedAt": "2026-11-11T15:00:00Z",
+  "uploadedByUserId": 1
+}
+```
+
+- `storageUrl` must be an `https://res.cloudinary.com/...` URL (400 otherwise).
+- `contentType`: `image/jpeg`, `image/png`, `image/webp` or `application/pdf`; any other type is
+  **415 Unsupported Media Type** (TS06).
+- `assetType`: `ExamImage`, `ClinicalDocument`, `EmergencyReport`. `uploadedAt` and `uploadedByUserId` are set by the
+  server. Filters: `?olderAdultId=` and `?assetType=`. PUT replaces the metadata; `olderAdultId` cannot change (409).
+
+### Exam evidences – `/exam-evidences`
+
+```json
+{ "id": 1, "examId": 1, "assetId": 1, "description": "Resultado entregado por el laboratorio." }
+```
+
+- Access is decided by the older adult of the exam (read from Monitoring through `IMonitoringContextFacade`).
+- The file must belong to the same older adult (400) and is linked to an exam once (409). PUT changes only
+  `description`; `examId` and `assetId` cannot change (409).
+- `GET /exam-evidences?examId=1&examId=2` (the batch the frontend sends) leaves out the evidences the requester cannot
+  read. Without filters, Admin only.
+
+### Emergency reports – `/emergency-reports`
+
+```json
+{
+  "id": 1,
+  "olderAdultId": 1,
+  "generatedByUserId": 2,
+  "generatedAt": "2026-11-11T15:00:00Z",
+  "fileUrl": "",
+  "status": "Generated"
+}
+```
+
+- The PDF is built in the browser before the POST, so the report usually arrives already `Generated` (or `Failed`).
+  POST accepts `Pending`, `Generated` or `Failed`; `fileUrl` `""` or `null` means no stored file (otherwise an
+  `https://res.cloudinary.com/...` URL).
+- **Exception:** family members with an active access can record a report (POST), like the owning caregiver.
+- `generatedByUserId` and `generatedAt` are set by the server. PUT: only the author; `Generated` and `Failed` are final
+  (409). Filters: `?olderAdultId=` and `?status=`.
+- There is no emergency summary endpoint: the frontend builds the summary from the data it already reads.
+
+## 7. Subscriptions
 
 Plans are public. A user only reads and changes their **own** subscriptions and payments (`403` otherwise, also for
 administrators). Payments are charged with **Culqi**: the frontend gets a token with Culqi Checkout and the public key,
@@ -509,19 +581,19 @@ that approves every charge except tokens that contain the card `4000000000000002
 - `409` free plan or cancelled subscription · `502` Culqi not available (nothing charged or recorded).
 - `GET /payments?subscriptionId=7&subscriptionId=8` → payments of those subscriptions, newest first; without filters, every payment of the user.
 
-## 7. Error responses
+## 8. Error responses
 
 All errors are `application/problem+json` with a `message` field.
 
 | Status | When | Example `message` (`Accept-Language: es`) |
 |---|---|---|
-| 424 | Invalid body or parameters; the `errors` object lists each field | "La solicitud contiene valores no válidos." |
-| 425 | Missing or invalid token, wrong credentials, inactive account | "Se requiere autenticación para acceder a este recurso." |
-| 427 | The user cannot access or modify the resource | "No tienes acceso a este recurso." |
-| 428 | The resource does not exist | "No se encontró el signo vital." |
-| 426 | Culqi declined the charge (`POST /payments`) | Message from Culqi, e.g. "Su tarjeta no tiene fondos suficientes..." |
-| 433 | Duplicate profile or invitation, or an immutable field was changed | "No se puede cambiar el adulto mayor de un registro." |
-| 526 | The payment gateway is not available (nothing was charged) | "El servicio de pagos no está disponible en este momento." |
+| 436 | Invalid body or parameters; the `errors` object lists each field | "La solicitud contiene valores no válidos." |
+| 437 | Missing or invalid token, wrong credentials, inactive account | "Se requiere autenticación para acceder a este recurso." |
+| 439 | The user cannot access or modify the resource | "No tienes acceso a este recurso." |
+| 440 | The resource does not exist | "No se encontró el signo vital." |
+| 438 | Culqi declined the charge (`POST /payments`) | Message from Culqi, e.g. "Su tarjeta no tiene fondos suficientes..." |
+| 445 | Duplicate profile or invitation, or an immutable field was changed | "No se puede cambiar el adulto mayor de un registro." |
+| 538 | The payment gateway is not available (nothing was charged) | "El servicio de pagos no está disponible en este momento." |
 
 Validation error (`400`, `Accept-Language: en`):
 
@@ -536,6 +608,6 @@ Validation error (`400`, `Accept-Language: en`):
 
 Business rule: when a filter points to a resource that belongs to someone else or does not exist, the API answers `403` (not `404`) so it does not reveal what exists.
 
-## 8. Screenshots
+## 9. Screenshots
 
 Add one screenshot of Scalar per resource under `docs/api/img/` once the service is deployed, and reference them here.
