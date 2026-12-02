@@ -34,4 +34,35 @@ public static class Messages
     public const string DiastolicRequired = "Blood pressure needs the diastolic value.";
     public const string InstantInFuture = "The date and time cannot be in the future.";
     public const string ScheduleTimesLimit = "Add 1 to 12 schedule times in HH:mm format.";
+    public const string ScheduledTimeFormat = "The scheduled time must be HH:mm (00:00 to 23:59).";
+    public const string MedicationOfOlderAdultNotFound = "The medication does not exist for this older adult.";
+    public const string DuplicateDose = "This dose is already registered for that medication, time and day.";
+    public const string AppointmentStatusTransitionNotAllowed =
+        "A completed or cancelled appointment cannot change its status.";
+    public const string ExamStatusTransitionNotAllowed = "A completed exam cannot go back to a pending status.";
+    public const string ResultSummaryRequired = "A completed exam needs the result summary.";
+    public const string MedicalExamNotFound = "The medical exam was not found.";
+    public const string InvalidExamCategory = "The category must be Laboratory, MedicalImaging or Report.";
+    public const string InvalidCareActivityType =
+        "The activity type must be Observation, Medication, Feeding, Symptom or Therapy.";
+
+    public const string PlanningAccessForbidden = "You do not have access to the reminders of this older adult.";
+    public const string ReminderNotFound = "The reminder was not found.";
+    public const string ReminderScheduledAtInPast = "The reminder date and time must be in the future.";
+    public const string ReminderStatusTransitionNotAllowed =
+        "A reviewed or cancelled reminder cannot change its status.";
+    public const string NotificationAccessForbidden = "You do not have access to this notification.";
+    public const string NotificationRecipientWithoutAccess = "The recipient does not have access to this older adult.";
+    public const string NotificationStatusChangeNotAllowed = "A notification can only be marked as read.";
+
+    public const string AssetAccessForbidden = "You do not have access to the files of this older adult.";
+    public const string UnsupportedFileType =
+        "The file type must be image/jpeg, image/png, image/webp or application/pdf.";
+    public const string InvalidCloudinaryUrl =
+        "The URL must be an https Cloudinary URL (https://res.cloudinary.com/...).";
+    public const string DuplicateEvidence = "This file is already linked to the exam.";
+    public const string EvidenceAssetNotFound = "The file does not exist for the older adult of the exam.";
+    public const string AssetOlderAdultChangeNotAllowed = "The older adult of a file or report cannot be changed.";
+    public const string EmergencyReportStatusTransitionNotAllowed =
+        "A generated or failed emergency report cannot change its status.";
 }

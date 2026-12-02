@@ -751,7 +751,7 @@
         <value>El registro no existe.</value>
     </data>
     <data name="MonitoringConflictResponse" xml:space="preserve">
-        <value>No se puede cambiar el adulto mayor de un registro.</value>
+        <value>No se puede cambiar el adulto mayor ni el medicamento de un registro, el estado no puede salir de un estado final, o la dosis ya está registrada.</value>
     </data>
     <data name="MonitoringServerErrorResponse" xml:space="preserve">
         <value>Error inesperado del servidor.</value>
@@ -1058,5 +1058,671 @@
     </data>
     <data name="SubscriptionsTokenProperty" xml:space="preserve">
         <value>Token de un solo uso de Culqi Checkout: tkn_... (tarjeta) o ype_... (Yape). Nunca se guarda.</value>
+    </data>
+    <data name="ScheduledTimeFormat" xml:space="preserve">
+        <value>La hora programada debe tener el formato HH:mm (00:00 a 23:59).</value>
+    </data>
+    <data name="InvalidAdministrationStatus" xml:space="preserve">
+        <value>El estado debe ser Pending, Administered o Skipped.</value>
+    </data>
+    <data name="SpecialtyLength" xml:space="preserve">
+        <value>La especialidad puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="DoctorNameLength" xml:space="preserve">
+        <value>El nombre del médico puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="LocationLength" xml:space="preserve">
+        <value>El lugar puede tener como máximo 150 caracteres.</value>
+    </data>
+    <data name="AppointmentResultLength" xml:space="preserve">
+        <value>El resultado puede tener como máximo 1000 caracteres.</value>
+    </data>
+    <data name="InvalidAppointmentStatus" xml:space="preserve">
+        <value>El estado debe ser Scheduled, Completed o Cancelled.</value>
+    </data>
+    <data name="ExamTypeLength" xml:space="preserve">
+        <value>El nombre del examen puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="InvalidExamCategory" xml:space="preserve">
+        <value>La categoría debe ser Laboratory, MedicalImaging o Report.</value>
+    </data>
+    <data name="InvalidExamStatus" xml:space="preserve">
+        <value>El estado debe ser Requested, PendingResult o Completed.</value>
+    </data>
+    <data name="ResultSummaryLength" xml:space="preserve">
+        <value>El resumen del resultado puede tener como máximo 1000 caracteres.</value>
+    </data>
+    <data name="InvalidCareActivityType" xml:space="preserve">
+        <value>El tipo de actividad debe ser Observation, Medication, Feeding, Symptom o Therapy.</value>
+    </data>
+    <data name="CareActivityDescriptionLength" xml:space="preserve">
+        <value>La descripción debe tener entre 3 y 1000 caracteres.</value>
+    </data>
+    <data name="MedicationOfOlderAdultNotFound" xml:space="preserve">
+        <value>El medicamento no existe para este adulto mayor.</value>
+    </data>
+    <data name="MedicationChangeNotAllowed" xml:space="preserve">
+        <value>No se puede cambiar el medicamento de una administración.</value>
+    </data>
+    <data name="DuplicateDose" xml:space="preserve">
+        <value>Esta dosis ya está registrada para ese medicamento, hora y día.</value>
+    </data>
+    <data name="AppointmentStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Una cita completada o cancelada no puede cambiar de estado.</value>
+    </data>
+    <data name="ExamStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Un examen completado no puede volver a un estado pendiente.</value>
+    </data>
+    <data name="ResultSummaryRequired" xml:space="preserve">
+        <value>Un examen completado necesita el resumen del resultado.</value>
+    </data>
+    <data name="MedicationAdministrationNotFound" xml:space="preserve">
+        <value>No se encontró la administración del medicamento.</value>
+    </data>
+    <data name="MedicalAppointmentNotFound" xml:space="preserve">
+        <value>No se encontró la cita médica.</value>
+    </data>
+    <data name="MedicalExamNotFound" xml:space="preserve">
+        <value>No se encontró el examen médico.</value>
+    </data>
+    <data name="CareActivityNotFound" xml:space="preserve">
+        <value>No se encontró la actividad de cuidado.</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationsSummary" xml:space="preserve">
+        <value>Obtener administraciones de medicamentos</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve las dosis de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?medicationId= filtra por medicamento.</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationByIdSummary" xml:space="preserve">
+        <value>Obtener una administración de medicamento</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateMedicationAdministrationSummary" xml:space="preserve">
+        <value>Registrar la administración de un medicamento</value>
+    </data>
+    <data name="MonitoringCreateMedicationAdministrationDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. recordedByUserId es el usuario del token. El medicamento debe ser del adulto mayor (400); administeredAt no puede estar en el futuro; la misma dosis (medicamento, scheduledTime y día de Perú) no se puede registrar dos veces (409).</value>
+    </data>
+    <data name="MonitoringUpdateMedicationAdministrationSummary" xml:space="preserve">
+        <value>Actualizar una administración de medicamento</value>
+    </data>
+    <data name="MonitoringUpdateMedicationAdministrationDescription" xml:space="preserve">
+        <value>Reemplaza la administración (por ejemplo estado Skipped). Solo el cuidador a cargo; olderAdultId y medicationId no pueden cambiar (409); no puede duplicar otra dosis (409).</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentsSummary" xml:space="preserve">
+        <value>Obtener citas médicas</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve las citas de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?status= filtra por estado.</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentByIdSummary" xml:space="preserve">
+        <value>Obtener una cita médica</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateMedicalAppointmentSummary" xml:space="preserve">
+        <value>Registrar una cita médica</value>
+    </data>
+    <data name="MonitoringCreateMedicalAppointmentDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. specialty y scheduledAt son obligatorios; scheduledAt es un instante UTC en el pasado o en el futuro.</value>
+    </data>
+    <data name="MonitoringUpdateMedicalAppointmentSummary" xml:space="preserve">
+        <value>Actualizar, completar o cancelar una cita médica</value>
+    </data>
+    <data name="MonitoringUpdateMedicalAppointmentDescription" xml:space="preserve">
+        <value>Reemplaza la cita. Envía status Completed con result y observations para registrar el resultado, o Cancelled para cancelarla (no hay eliminación). Las citas completadas y canceladas mantienen su estado (409); olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="MonitoringGetMedicalExamsSummary" xml:space="preserve">
+        <value>Obtener exámenes médicos</value>
+    </data>
+    <data name="MonitoringGetMedicalExamsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve los exámenes de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?category= y ?status= filtran los resultados.</value>
+    </data>
+    <data name="MonitoringGetMedicalExamByIdSummary" xml:space="preserve">
+        <value>Obtener un examen médico</value>
+    </data>
+    <data name="MonitoringGetMedicalExamByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateMedicalExamSummary" xml:space="preserve">
+        <value>Registrar un examen médico</value>
+    </data>
+    <data name="MonitoringCreateMedicalExamDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. performedAt puede estar en el futuro para un examen solicitado. status Completed necesita resultSummary (400).</value>
+    </data>
+    <data name="MonitoringUpdateMedicalExamSummary" xml:space="preserve">
+        <value>Actualizar un examen médico o registrar su resultado</value>
+    </data>
+    <data name="MonitoringUpdateMedicalExamDescription" xml:space="preserve">
+        <value>Reemplaza el examen. Envía status Completed con resultSummary para registrar el resultado. Un examen completado no vuelve a pendiente (409); olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="MonitoringGetCareActivitiesSummary" xml:space="preserve">
+        <value>Obtener actividades de cuidado</value>
+    </data>
+    <data name="MonitoringGetCareActivitiesDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve las actividades y notas de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?activityType= filtra por categoría.</value>
+    </data>
+    <data name="MonitoringGetCareActivityByIdSummary" xml:space="preserve">
+        <value>Obtener una actividad de cuidado</value>
+    </data>
+    <data name="MonitoringGetCareActivityByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateCareActivitySummary" xml:space="preserve">
+        <value>Registrar una actividad de cuidado</value>
+    </data>
+    <data name="MonitoringCreateCareActivityDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. recordedByUserId es el usuario del token. performedAt no puede estar en el futuro; completed es true por defecto.</value>
+    </data>
+    <data name="MonitoringUpdateCareActivitySummary" xml:space="preserve">
+        <value>Actualizar una actividad de cuidado</value>
+    </data>
+    <data name="MonitoringUpdateCareActivityDescription" xml:space="preserve">
+        <value>Reemplaza la actividad. Solo el cuidador a cargo; olderAdultId no puede cambiar (409); se mantiene el autor original.</value>
+    </data>
+    <data name="MonitoringMedicationAdministrationResourceSchema" xml:space="preserve">
+        <value>Dosis de un medicamento administrada (u omitida).</value>
+    </data>
+    <data name="MonitoringSaveMedicationAdministrationResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar una administración de medicamento.</value>
+    </data>
+    <data name="MonitoringMedicalAppointmentResourceSchema" xml:space="preserve">
+        <value>Cita médica de un adulto mayor.</value>
+    </data>
+    <data name="MonitoringSaveMedicalAppointmentResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar una cita médica.</value>
+    </data>
+    <data name="MonitoringMedicalExamResourceSchema" xml:space="preserve">
+        <value>Examen médico de un adulto mayor.</value>
+    </data>
+    <data name="MonitoringSaveMedicalExamResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar un examen médico.</value>
+    </data>
+    <data name="MonitoringCareActivityResourceSchema" xml:space="preserve">
+        <value>Actividad de cuidado, terapia o nota del paciente.</value>
+    </data>
+    <data name="MonitoringSaveCareActivityResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar una actividad de cuidado.</value>
+    </data>
+    <data name="MonitoringMedicationIdProperty" xml:space="preserve">
+        <value>Medicamento de la dosis (del mismo adulto mayor).</value>
+    </data>
+    <data name="MonitoringScheduledTimeProperty" xml:space="preserve">
+        <value>Hora programada de la dosis (HH:mm, hora local).</value>
+    </data>
+    <data name="MonitoringAdministeredAtProperty" xml:space="preserve">
+        <value>Instante UTC de la administración (no futuro).</value>
+    </data>
+    <data name="MonitoringDosageGivenProperty" xml:space="preserve">
+        <value>Dosis administrada.</value>
+    </data>
+    <data name="MonitoringAdministrationStatusProperty" xml:space="preserve">
+        <value>Estado de la dosis: Pending, Administered o Skipped.</value>
+    </data>
+    <data name="MonitoringSpecialtyProperty" xml:space="preserve">
+        <value>Especialidad médica.</value>
+    </data>
+    <data name="MonitoringDoctorNameProperty" xml:space="preserve">
+        <value>Nombre del médico.</value>
+    </data>
+    <data name="MonitoringLocationProperty" xml:space="preserve">
+        <value>Clínica u hospital.</value>
+    </data>
+    <data name="MonitoringScheduledAtProperty" xml:space="preserve">
+        <value>Instante UTC de la cita (pasado o futuro).</value>
+    </data>
+    <data name="MonitoringAppointmentStatusProperty" xml:space="preserve">
+        <value>Estado de la cita: Scheduled, Completed o Cancelled.</value>
+    </data>
+    <data name="MonitoringResultProperty" xml:space="preserve">
+        <value>Lo que indicó el médico.</value>
+    </data>
+    <data name="MonitoringAppointmentObservationsProperty" xml:space="preserve">
+        <value>Indicaciones después de la consulta.</value>
+    </data>
+    <data name="MonitoringExamTypeProperty" xml:space="preserve">
+        <value>Nombre del examen.</value>
+    </data>
+    <data name="MonitoringCategoryProperty" xml:space="preserve">
+        <value>Categoría: Laboratory, MedicalImaging o Report.</value>
+    </data>
+    <data name="MonitoringPerformedAtProperty" xml:space="preserve">
+        <value>Instante UTC del examen o actividad.</value>
+    </data>
+    <data name="MonitoringResultSummaryProperty" xml:space="preserve">
+        <value>Resumen del resultado (obligatorio si está completado).</value>
+    </data>
+    <data name="MonitoringExamStatusProperty" xml:space="preserve">
+        <value>Estado del examen: Requested, PendingResult o Completed.</value>
+    </data>
+    <data name="MonitoringActivityTypeProperty" xml:space="preserve">
+        <value>Categoría: Observation, Medication, Feeding, Symptom o Therapy.</value>
+    </data>
+    <data name="MonitoringDescriptionProperty" xml:space="preserve">
+        <value>Qué ocurrió (de 3 a 1000 caracteres).</value>
+    </data>
+    <data name="MonitoringCompletedProperty" xml:space="preserve">
+        <value>Si la actividad se realizó (true por defecto).</value>
+    </data>
+    <data name="MonitoringRecordAuthorProperty" xml:space="preserve">
+        <value>Usuario de IAM que lo registró (del token).</value>
+    </data>
+    <data name="InvalidReminderType" xml:space="preserve">
+        <value>El tipo debe ser Appointment, Medication, Therapy, ExamResult u Other.</value>
+    </data>
+    <data name="InvalidReminderStatus" xml:space="preserve">
+        <value>El estado debe ser Pending, Sent, Reviewed o Cancelled.</value>
+    </data>
+    <data name="ReminderMessageLength" xml:space="preserve">
+        <value>El mensaje puede tener como máximo 500 caracteres.</value>
+    </data>
+    <data name="ReminderScheduledAtInPast" xml:space="preserve">
+        <value>La fecha y hora del recordatorio deben estar en el futuro.</value>
+    </data>
+    <data name="InvalidNewReminderStatus" xml:space="preserve">
+        <value>Un recordatorio nuevo debe estar en Pending o Sent.</value>
+    </data>
+    <data name="ReminderStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Un recordatorio revisado o cancelado no puede cambiar de estado.</value>
+    </data>
+    <data name="ReminderOlderAdultChangeNotAllowed" xml:space="preserve">
+        <value>No se puede cambiar el adulto mayor de un recordatorio.</value>
+    </data>
+    <data name="ReminderNotFound" xml:space="preserve">
+        <value>No se encontró el recordatorio.</value>
+    </data>
+    <data name="PlanningAccessForbidden" xml:space="preserve">
+        <value>No tienes acceso a los recordatorios de este adulto mayor.</value>
+    </data>
+    <data name="InvalidNotificationType" xml:space="preserve">
+        <value>El tipo debe ser HealthUpdate, AppointmentUpdate, ExamUpdate, Emergency o Invitation.</value>
+    </data>
+    <data name="InvalidNotificationStatus" xml:space="preserve">
+        <value>El estado debe ser Pending, Sent, Read o Failed.</value>
+    </data>
+    <data name="NotificationTitleLength" xml:space="preserve">
+        <value>El título puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="NotificationMessageLength" xml:space="preserve">
+        <value>El mensaje puede tener como máximo 500 caracteres.</value>
+    </data>
+    <data name="NotificationRecipientWithoutAccess" xml:space="preserve">
+        <value>El destinatario no tiene acceso a este adulto mayor.</value>
+    </data>
+    <data name="NotificationStatusChangeNotAllowed" xml:space="preserve">
+        <value>Una notificación solo se puede marcar como leída.</value>
+    </data>
+    <data name="NotificationNotFound" xml:space="preserve">
+        <value>No se encontró la notificación.</value>
+    </data>
+    <data name="NotificationAccessForbidden" xml:space="preserve">
+        <value>No tienes acceso a esta notificación.</value>
+    </data>
+    <data name="PlanningGetRemindersSummary" xml:space="preserve">
+        <value>Obtener recordatorios</value>
+    </data>
+    <data name="PlanningGetRemindersDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve los recordatorios de ese adulto mayor ordenados por scheduledAt (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?status= y ?type= filtran los resultados.</value>
+    </data>
+    <data name="PlanningGetReminderByIdSummary" xml:space="preserve">
+        <value>Obtener un recordatorio</value>
+    </data>
+    <data name="PlanningGetReminderByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="PlanningCreateReminderSummary" xml:space="preserve">
+        <value>Crear un recordatorio</value>
+    </data>
+    <data name="PlanningCreateReminderDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. userId es el usuario del token. scheduledAt no puede estar en el pasado (5 minutos de tolerancia; 400) y status debe ser Pending o Sent. Los recordatorios automáticos de citas y exámenes los crea el cliente (US25).</value>
+    </data>
+    <data name="PlanningUpdateReminderSummary" xml:space="preserve">
+        <value>Actualizar, revisar o cancelar un recordatorio</value>
+    </data>
+    <data name="PlanningUpdateReminderDescription" xml:space="preserve">
+        <value>Reemplaza el recordatorio. status Reviewed fija reviewedAt (lo pone el servidor); Reviewed y Cancelled son finales (409). scheduledAt se compara como instante con 1 segundo de tolerancia y solo se valida contra el pasado si cambia. olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="PlanningGetNotificationsSummary" xml:space="preserve">
+        <value>Obtener notificaciones</value>
+    </data>
+    <data name="PlanningGetNotificationsDescription" xml:space="preserve">
+        <value>?recipientUserId= devuelve las notificaciones de ese usuario, de la más reciente a la más antigua (solo el propio usuario o un administrador; 403 si no). Sin filtros, solo administradores. ?status= filtra los resultados.</value>
+    </data>
+    <data name="PlanningGetNotificationByIdSummary" xml:space="preserve">
+        <value>Obtener una notificación</value>
+    </data>
+    <data name="PlanningGetNotificationByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no es su destinatario.</value>
+    </data>
+    <data name="PlanningCreateNotificationSummary" xml:space="preserve">
+        <value>Enviar una notificación</value>
+    </data>
+    <data name="PlanningCreateNotificationDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo del adulto mayor (403 si no). El destinatario debe ser el cuidador a cargo o un familiar con acceso activo (400). Una notificación nueva queda en Sent; createdAt lo pone el servidor.</value>
+    </data>
+    <data name="PlanningUpdateNotificationSummary" xml:space="preserve">
+        <value>Marcar una notificación como leída</value>
+    </data>
+    <data name="PlanningUpdateNotificationDescription" xml:space="preserve">
+        <value>Solo el destinatario. Envía status Read; readAt lo pone el servidor. El estado actual no cambia nada; cualquier otro cambio es 409. Los demás campos del cuerpo se ignoran.</value>
+    </data>
+    <data name="PlanningListResponse" xml:space="preserve">
+        <value>Registros que coinciden (un arreglo simple, vacío si no hay).</value>
+    </data>
+    <data name="PlanningItemResponse" xml:space="preserve">
+        <value>El registro.</value>
+    </data>
+    <data name="PlanningCreatedResponse" xml:space="preserve">
+        <value>Creado. El encabezado Location apunta al nuevo registro.</value>
+    </data>
+    <data name="PlanningUpdatedResponse" xml:space="preserve">
+        <value>El registro actualizado.</value>
+    </data>
+    <data name="PlanningValidationErrorResponse" xml:space="preserve">
+        <value>Datos inválidos (problema de validación con los errores por campo).</value>
+    </data>
+    <data name="PlanningUnauthorizedResponse" xml:space="preserve">
+        <value>Token ausente, inválido o vencido.</value>
+    </data>
+    <data name="PlanningForbiddenResponse" xml:space="preserve">
+        <value>El solicitante no puede leer ni escribir este registro.</value>
+    </data>
+    <data name="PlanningNotFoundResponse" xml:space="preserve">
+        <value>El registro no existe.</value>
+    </data>
+    <data name="PlanningConflictResponse" xml:space="preserve">
+        <value>El estado no puede salir de un estado final, o no se puede cambiar el adulto mayor de un recordatorio.</value>
+    </data>
+    <data name="PlanningServerErrorResponse" xml:space="preserve">
+        <value>Error inesperado del servidor.</value>
+    </data>
+    <data name="PlanningReminderResourceSchema" xml:space="preserve">
+        <value>Recordatorio de un adulto mayor.</value>
+    </data>
+    <data name="PlanningSaveReminderResourceSchema" xml:space="preserve">
+        <value>Datos para crear o reemplazar un recordatorio.</value>
+    </data>
+    <data name="PlanningNotificationResourceSchema" xml:space="preserve">
+        <value>Notificación de un usuario sobre un adulto mayor.</value>
+    </data>
+    <data name="PlanningCreateNotificationResourceSchema" xml:space="preserve">
+        <value>Datos para enviar una notificación.</value>
+    </data>
+    <data name="PlanningUpdateNotificationResourceSchema" xml:space="preserve">
+        <value>Estado de una notificación (Read para marcarla como leída).</value>
+    </data>
+    <data name="PlanningIdProperty" xml:space="preserve">
+        <value>Identificador.</value>
+    </data>
+    <data name="PlanningOlderAdultIdProperty" xml:space="preserve">
+        <value>Adulto mayor relacionado.</value>
+    </data>
+    <data name="PlanningUserIdProperty" xml:space="preserve">
+        <value>Usuario de IAM que creó y recibe el recordatorio (del token).</value>
+    </data>
+    <data name="PlanningRelatedRecordIdProperty" xml:space="preserve">
+        <value>Cita o examen que lo creó (null para un recordatorio personal).</value>
+    </data>
+    <data name="PlanningScheduledAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se debe mostrar el recordatorio.</value>
+    </data>
+    <data name="PlanningReviewedAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se revisó (lo pone el servidor).</value>
+    </data>
+    <data name="PlanningReminderTypeProperty" xml:space="preserve">
+        <value>Tipo: Appointment, Medication, Therapy, ExamResult u Other.</value>
+    </data>
+    <data name="PlanningReminderStatusProperty" xml:space="preserve">
+        <value>Estado: Pending, Sent, Reviewed o Cancelled (los dos últimos son finales).</value>
+    </data>
+    <data name="PlanningReminderMessageProperty" xml:space="preserve">
+        <value>Texto del recordatorio.</value>
+    </data>
+    <data name="PlanningRecipientUserIdProperty" xml:space="preserve">
+        <value>Usuario de IAM que recibe la notificación.</value>
+    </data>
+    <data name="PlanningTitleProperty" xml:space="preserve">
+        <value>Título corto.</value>
+    </data>
+    <data name="PlanningNotificationMessageProperty" xml:space="preserve">
+        <value>Detalle de la notificación.</value>
+    </data>
+    <data name="PlanningNotificationTypeProperty" xml:space="preserve">
+        <value>Tipo: HealthUpdate, AppointmentUpdate, ExamUpdate, Emergency o Invitation.</value>
+    </data>
+    <data name="PlanningNotificationStatusProperty" xml:space="preserve">
+        <value>Estado: Pending, Sent, Read o Failed.</value>
+    </data>
+    <data name="PlanningCreatedAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se creó (lo pone el servidor).</value>
+    </data>
+    <data name="PlanningReadAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se leyó (lo pone el servidor).</value>
+    </data>
+    <data name="FileNameLength" xml:space="preserve">
+        <value>El nombre del archivo puede tener como máximo 255 caracteres.</value>
+    </data>
+    <data name="StorageUrlLength" xml:space="preserve">
+        <value>La URL puede tener como máximo 2048 caracteres.</value>
+    </data>
+    <data name="ContentTypeLength" xml:space="preserve">
+        <value>El tipo de archivo puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="InvalidAssetType" xml:space="preserve">
+        <value>El tipo de archivo debe ser ExamImage, ClinicalDocument o EmergencyReport.</value>
+    </data>
+    <data name="InvalidCloudinaryUrl" xml:space="preserve">
+        <value>La URL debe ser una URL https de Cloudinary (https://res.cloudinary.com/...).</value>
+    </data>
+    <data name="UnsupportedFileType" xml:space="preserve">
+        <value>El tipo de archivo debe ser image/jpeg, image/png, image/webp o application/pdf.</value>
+    </data>
+    <data name="ClinicalAssetNotFound" xml:space="preserve">
+        <value>No se encontró el archivo.</value>
+    </data>
+    <data name="AssetAccessForbidden" xml:space="preserve">
+        <value>No tienes acceso a los archivos de este adulto mayor.</value>
+    </data>
+    <data name="AssetOlderAdultChangeNotAllowed" xml:space="preserve">
+        <value>No se puede cambiar el adulto mayor de un archivo o reporte.</value>
+    </data>
+    <data name="EvidenceDescriptionLength" xml:space="preserve">
+        <value>La descripción puede tener como máximo 500 caracteres.</value>
+    </data>
+    <data name="EvidenceExamNotFound" xml:space="preserve">
+        <value>El examen no existe.</value>
+    </data>
+    <data name="EvidenceAssetNotFound" xml:space="preserve">
+        <value>El archivo no existe para el adulto mayor del examen.</value>
+    </data>
+    <data name="EvidenceLinkChangeNotAllowed" xml:space="preserve">
+        <value>No se puede cambiar el examen ni el archivo de una evidencia.</value>
+    </data>
+    <data name="DuplicateEvidence" xml:space="preserve">
+        <value>Este archivo ya está vinculado al examen.</value>
+    </data>
+    <data name="ExamEvidenceNotFound" xml:space="preserve">
+        <value>No se encontró la evidencia.</value>
+    </data>
+    <data name="InvalidEmergencyReportStatus" xml:space="preserve">
+        <value>El estado debe ser Pending, Generated o Failed.</value>
+    </data>
+    <data name="EmergencyReportStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Un reporte de emergencia generado o fallido no puede cambiar de estado.</value>
+    </data>
+    <data name="EmergencyReportNotFound" xml:space="preserve">
+        <value>No se encontró el reporte de emergencia.</value>
+    </data>
+    <data name="AssetsGetClinicalAssetsSummary" xml:space="preserve">
+        <value>Obtener archivos clínicos</value>
+    </data>
+    <data name="AssetsGetClinicalAssetsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve los archivos de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?assetType= filtra por tipo.</value>
+    </data>
+    <data name="AssetsGetClinicalAssetByIdSummary" xml:space="preserve">
+        <value>Obtener un archivo clínico</value>
+    </data>
+    <data name="AssetsGetClinicalAssetByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="AssetsCreateClinicalAssetSummary" xml:space="preserve">
+        <value>Registrar un archivo clínico</value>
+    </data>
+    <data name="AssetsCreateClinicalAssetDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. El navegador sube el archivo a Cloudinary y envía sus metadatos: storageUrl debe ser una URL https://res.cloudinary.com (400) y contentType image/jpeg, image/png, image/webp o application/pdf (415). uploadedAt lo pone el servidor.</value>
+    </data>
+    <data name="AssetsUpdateClinicalAssetSummary" xml:space="preserve">
+        <value>Actualizar un archivo clínico</value>
+    </data>
+    <data name="AssetsUpdateClinicalAssetDescription" xml:space="preserve">
+        <value>Reemplaza los metadatos con las mismas reglas de la creación. Solo el cuidador a cargo; olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="AssetsGetExamEvidencesSummary" xml:space="preserve">
+        <value>Obtener evidencias de exámenes</value>
+    </data>
+    <data name="AssetsGetExamEvidencesDescription" xml:space="preserve">
+        <value>?examId=1&amp;examId=2 devuelve las evidencias de esos exámenes y omite las que el solicitante no puede leer. Sin filtros, solo administradores.</value>
+    </data>
+    <data name="AssetsGetExamEvidenceByIdSummary" xml:space="preserve">
+        <value>Obtener una evidencia de examen</value>
+    </data>
+    <data name="AssetsGetExamEvidenceByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer al adulto mayor de su examen.</value>
+    </data>
+    <data name="AssetsCreateExamEvidenceSummary" xml:space="preserve">
+        <value>Vincular un archivo a un examen</value>
+    </data>
+    <data name="AssetsCreateExamEvidenceDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo del adulto mayor del examen. El archivo debe ser del mismo adulto mayor (400) y solo se puede vincular una vez al examen (409).</value>
+    </data>
+    <data name="AssetsUpdateExamEvidenceSummary" xml:space="preserve">
+        <value>Actualizar una evidencia de examen</value>
+    </data>
+    <data name="AssetsUpdateExamEvidenceDescription" xml:space="preserve">
+        <value>Reemplaza la descripción. Solo el cuidador a cargo; examId y assetId no pueden cambiar (409).</value>
+    </data>
+    <data name="AssetsGetEmergencyReportsSummary" xml:space="preserve">
+        <value>Obtener reportes de emergencia</value>
+    </data>
+    <data name="AssetsGetEmergencyReportsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve los reportes de ese adulto mayor, del más reciente al más antiguo (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?status= filtra por estado.</value>
+    </data>
+    <data name="AssetsGetEmergencyReportByIdSummary" xml:space="preserve">
+        <value>Obtener un reporte de emergencia</value>
+    </data>
+    <data name="AssetsGetEmergencyReportByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="AssetsCreateEmergencyReportSummary" xml:space="preserve">
+        <value>Registrar un reporte de emergencia</value>
+    </data>
+    <data name="AssetsCreateEmergencyReportDescription" xml:space="preserve">
+        <value>El cuidador a cargo o un familiar con acceso activo. generatedByUserId y generatedAt los pone el servidor. Se acepta cualquier status (el navegador arma el PDF antes) y un fileUrl vacío o null significa que no hay archivo guardado.</value>
+    </data>
+    <data name="AssetsUpdateEmergencyReportSummary" xml:space="preserve">
+        <value>Actualizar un reporte de emergencia</value>
+    </data>
+    <data name="AssetsUpdateEmergencyReportDescription" xml:space="preserve">
+        <value>Actualiza el estado y el archivo. Solo el autor; Generated y Failed son finales (409); olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="AssetsListResponse" xml:space="preserve">
+        <value>Registros que coinciden (un arreglo simple, vacío si no hay).</value>
+    </data>
+    <data name="AssetsItemResponse" xml:space="preserve">
+        <value>El registro.</value>
+    </data>
+    <data name="AssetsCreatedResponse" xml:space="preserve">
+        <value>Creado. El encabezado Location apunta al nuevo registro.</value>
+    </data>
+    <data name="AssetsUpdatedResponse" xml:space="preserve">
+        <value>El registro actualizado.</value>
+    </data>
+    <data name="AssetsValidationErrorResponse" xml:space="preserve">
+        <value>Datos inválidos (problema de validación con los errores por campo).</value>
+    </data>
+    <data name="AssetsUnauthorizedResponse" xml:space="preserve">
+        <value>Token ausente, inválido o vencido.</value>
+    </data>
+    <data name="AssetsForbiddenResponse" xml:space="preserve">
+        <value>El solicitante no puede leer ni escribir los archivos de este adulto mayor.</value>
+    </data>
+    <data name="AssetsNotFoundResponse" xml:space="preserve">
+        <value>El registro no existe.</value>
+    </data>
+    <data name="AssetsConflictResponse" xml:space="preserve">
+        <value>No se puede cambiar el adulto mayor, el examen ni el archivo, el archivo ya está vinculado o el estado es final.</value>
+    </data>
+    <data name="AssetsUnsupportedMediaTypeResponse" xml:space="preserve">
+        <value>El tipo de archivo no es image/jpeg, image/png, image/webp ni application/pdf, o el cuerpo no es JSON.</value>
+    </data>
+    <data name="AssetsServerErrorResponse" xml:space="preserve">
+        <value>Error inesperado del servidor.</value>
+    </data>
+    <data name="AssetsClinicalAssetResourceSchema" xml:space="preserve">
+        <value>Archivo guardado de un adulto mayor (el archivo vive en Cloudinary).</value>
+    </data>
+    <data name="AssetsSaveClinicalAssetResourceSchema" xml:space="preserve">
+        <value>Metadatos para registrar o reemplazar un archivo guardado.</value>
+    </data>
+    <data name="AssetsExamEvidenceResourceSchema" xml:space="preserve">
+        <value>Vínculo entre un archivo guardado y un examen médico.</value>
+    </data>
+    <data name="AssetsSaveExamEvidenceResourceSchema" xml:space="preserve">
+        <value>Datos para vincular un archivo a un examen o reemplazar su descripción.</value>
+    </data>
+    <data name="AssetsEmergencyReportResourceSchema" xml:space="preserve">
+        <value>Registro de un resumen de emergencia generado.</value>
+    </data>
+    <data name="AssetsSaveEmergencyReportResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o actualizar un reporte de emergencia.</value>
+    </data>
+    <data name="AssetsIdProperty" xml:space="preserve">
+        <value>Identificador.</value>
+    </data>
+    <data name="AssetsOlderAdultIdProperty" xml:space="preserve">
+        <value>Adulto mayor del registro.</value>
+    </data>
+    <data name="AssetsFileNameProperty" xml:space="preserve">
+        <value>Nombre original del archivo.</value>
+    </data>
+    <data name="AssetsStorageUrlProperty" xml:space="preserve">
+        <value>secure_url que devuelve Cloudinary (https://res.cloudinary.com/...).</value>
+    </data>
+    <data name="AssetsContentTypeProperty" xml:space="preserve">
+        <value>Tipo MIME: image/jpeg, image/png, image/webp o application/pdf.</value>
+    </data>
+    <data name="AssetsAssetTypeProperty" xml:space="preserve">
+        <value>Tipo: ExamImage, ClinicalDocument o EmergencyReport.</value>
+    </data>
+    <data name="AssetsUploadedAtProperty" xml:space="preserve">
+        <value>Instante UTC en que se registró el archivo (lo pone el servidor).</value>
+    </data>
+    <data name="AssetsUploadedByUserIdProperty" xml:space="preserve">
+        <value>Usuario de IAM que registró el archivo (del token).</value>
+    </data>
+    <data name="AssetsExamIdProperty" xml:space="preserve">
+        <value>Examen médico (Monitoring).</value>
+    </data>
+    <data name="AssetsAssetIdProperty" xml:space="preserve">
+        <value>Archivo guardado del mismo adulto mayor.</value>
+    </data>
+    <data name="AssetsDescriptionProperty" xml:space="preserve">
+        <value>Descripción corta.</value>
+    </data>
+    <data name="AssetsGeneratedByUserIdProperty" xml:space="preserve">
+        <value>Usuario de IAM que generó el reporte (del token).</value>
+    </data>
+    <data name="AssetsGeneratedAtProperty" xml:space="preserve">
+        <value>Instante UTC de la generación (lo pone el servidor).</value>
+    </data>
+    <data name="AssetsFileUrlProperty" xml:space="preserve">
+        <value>Archivo guardado: vacío si el PDF solo se descargó; si no, una URL https de Cloudinary.</value>
+    </data>
+    <data name="AssetsStatusProperty" xml:space="preserve">
+        <value>Estado: Pending, Generated o Failed (Generated y Failed son finales).</value>
     </data>
 </root>

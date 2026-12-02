@@ -19,13 +19,20 @@ internal static class RecordedInstant
     /// </exception>
     public static DateTime Validate(DateTime instant, DateTime utcNow)
     {
-        var utc = instant.Kind switch
-        {
-            DateTimeKind.Utc => instant,
-            DateTimeKind.Local => instant.ToUniversalTime(),
-            _ => DateTime.SpecifyKind(instant, DateTimeKind.Utc)
-        };
+        var utc = AsUtc(instant);
         if (utc > utcNow + MonitoringLimits.MaxClockSkew) throw new InstantInFutureException();
         return utc;
     }
+
+    /// <summary>
+    ///     Normalizes an instant to UTC without checking it (for instants that can be in the future).
+    /// </summary>
+    /// <param name="instant">The instant sent by the client.</param>
+    /// <returns>The instant as UTC; an unspecified kind is taken as UTC.</returns>
+    public static DateTime AsUtc(DateTime instant) => instant.Kind switch
+    {
+        DateTimeKind.Utc => instant,
+        DateTimeKind.Local => instant.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(instant, DateTimeKind.Utc)
+    };
 }

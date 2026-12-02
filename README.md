@@ -105,6 +105,9 @@ by earlier runs. Data accumulates in `vitalita_test`; drop and recreate the data
 | `IamEndpointsTests` | `POST /authentication/sign-up`, `POST /authentication/sign-in`, `GET /authentication/me`, `POST /authentication/refresh`, `GET /users` (admin list, anonymous `?email=` lookup), `GET /users/{id}`, `POST /users`, `PUT /users/{id}`, `DELETE /users/{id}` (soft delete) |
 | `ProfilesEndpointsTests` | `POST`/`GET /caregiver-profiles` (`?userId=`, admin list, `/{id}`), `POST`/`PUT`/`GET /older-adults` (`?caregiverId=`, `?id=` batch, `/{id}`), `POST /family-access`, `GET /family-access?invitationCode=` (public), `GET /family-access?familyMemberId=&status=`, `PUT /family-access/{id}` (acceptance), `POST`/`GET /family-member-profiles` (`?id=`) |
 | `MonitoringEndpointsTests` | `POST`/`PUT`/`GET /daily-reports` (`?olderAdultId=`, `/{id}`), `POST`/`GET /vital-signs` (`?olderAdultId=`, `/{id}`), `POST`/`PUT`/`GET /medications` (`?olderAdultId=&active=`, admin list) |
+| `MonitoringRecordsEndpointsTests` | `POST`/`PUT`/`GET /medication-administrations` (`?olderAdultId=&medicationId=`, duplicated dose), `/medical-appointments` (`?status=`, final statuses), `/medical-exams` (`?category=&status=`, result required), `/care-activities` (`?activityType=`, author from the token), family read-only and 403 for others |
+| `PlanningEndpointsTests` | `POST`/`PUT`/`GET /reminders` (`?olderAdultId=&status=&type=`, past date, overdue review and cancel with the echoed `scheduledAt`, final statuses), `POST`/`PUT`/`GET /notifications` (`?recipientUserId=&status=`, recipient without access, read by the recipient only) |
+| `AssetManagementEndpointsTests` | `POST`/`PUT`/`GET /clinical-assets` (`?olderAdultId=&assetType=`, 415 for other file types, Cloudinary URL), `POST`/`PUT`/`GET /exam-evidences` (`?examId=&examId=`, duplicate, file of another older adult), `POST`/`PUT`/`GET /emergency-reports` (family records it `Generated` with `fileUrl: ""`, final statuses, author only) |
 | `LocalizationTests` | `Accept-Language: en`/`es` on `POST /authentication/sign-up` (validation), `GET /daily-reports` (business 403) and `GET /authentication/me` (framework 401) |
 
 Each test checks the status code, the key JSON fields and, for errors, the `application/problem+json` content type and
@@ -213,11 +216,15 @@ Full flow against a running API (needs `curl` and `jq`):
 
 ## Monitoring
 
-Endpoints: `/api/v1/daily-reports`, `/api/v1/vital-signs` and `/api/v1/medications`. Each one has `GET` (list),
-`GET /{id}`, `POST` and `PUT /{id}`; there is no `DELETE` (a medication is deactivated with `active: false`).
+Endpoints: `/api/v1/daily-reports`, `/api/v1/vital-signs`, `/api/v1/medications`,
+`/api/v1/medication-administrations`, `/api/v1/medical-appointments`, `/api/v1/medical-exams` and
+`/api/v1/care-activities`. Each one has `GET` (list), `GET /{id}`, `POST` and `PUT /{id}`; there is no `DELETE`
+(changes of state are sent with `PUT`: a medication is deactivated with `active: false`, an appointment is cancelled
+with `status: Cancelled`).
 
-- Every endpoint needs a token. Lists are filtered with `?olderAdultId=` (plus `?active=` for medications); without
-  a filter they are for administrators only.
+- Every endpoint needs a token. Lists are filtered with `?olderAdultId=`, plus optional filters: `?active=`
+  (medications), `?medicationId=` (administrations), `?status=` (appointments), `?category=` and `?status=` (exams),
+  `?activityType=` (care activities). Without `olderAdultId` they are for administrators only.
 - Ownership through the Profiles ACL (`IProfilesContextFacade`): reads need the caregiver in charge or a family member
   with an `Active` access; writes need the caregiver in charge; `Admin` can do everything. An older adult the
   requester cannot access, or that does not exist, returns `403` (never `404`).
@@ -226,6 +233,13 @@ Endpoints: `/api/v1/daily-reports`, `/api/v1/vital-signs` and `/api/v1/medicatio
 - Vital sign ranges (same as the frontend): HeartRate 20-250 bpm, BloodPressure 50-260 / 30-160 mmHg (systolic
   greater than diastolic, diastolic in `secondaryValue`), OxygenSaturation 50-100 %, Temperature 30-45 °C, Glucose
   20-600 mg/dL. The unit is derived from the type.
+- Medication administrations: the medication must belong to the same older adult (400) and the same dose (same
+  medication, `scheduledTime` and Peru calendar day) cannot be registered twice (409).
+- Appointments: `Scheduled` → `Completed` or `Cancelled`; both are final (409), but the result can be corrected.
+  Exams: `Completed` needs `resultSummary` (400) and cannot go back to pending (409); a requested exam can have a
+  future `performedAt`.
+- `recordedByUserId` of administrations and care activities comes from the token; extra fields sent by the frontend
+  (`id`, `recordedByUserId`) are ignored.
 - Known limitation: records can still be added to an older adult with status `Archived` (the Profiles ACL does not
   expose the status yet).
 
@@ -234,6 +248,42 @@ Full flow against a running API (needs `curl` and `jq`):
 ```bash
 ./scripts/monitoring-flow.sh                     # API_URL=http://localhost:5240 by default
 ```
+
+## Planning
+
+Endpoints: `/api/v1/reminders` and `/api/v1/notifications`. Each one has `GET` (list), `GET /{id}`, `POST` and
+`PUT /{id}`; there is no `DELETE` (a reminder is cancelled with `status: Cancelled`).
+
+- Reminders follow the Monitoring rules: the caregiver in charge writes, family members with an `Active` access read,
+  others get `403`. Lists: `?olderAdultId=` plus optional `?status=` and `?type=`, sorted by `scheduledAt`.
+- A new reminder is `Pending` or `Sent` and cannot be in the past (5 minutes of tolerance). On `PUT`, `scheduledAt` is
+  compared as an instant with 1 second of tolerance and checked again only when it changes, so overdue reminders can
+  be reviewed or cancelled. `Reviewed` and `Cancelled` are final (`409`).
+- `userId`, `reviewedAt`, `createdAt` and `readAt` are set by the server; the values sent by the client are ignored.
+- Notifications are personal: only the recipient lists them (`?recipientUserId=` = token user) and marks them as read
+  (`status: Read`). Only the caregiver in charge sends them, and only to users with access to the older adult (`400`
+  otherwise).
+- **Design decision:** the automatic reminders of appointments and exams (US25) live in the frontend
+  (`syncAutomaticReminders`), which creates them and cancels them when the activity ends. The API does not generate
+  them, to avoid duplicates. There is no `/calendar` endpoint: the frontend builds the calendar (US33) from
+  appointments, therapies and reminders.
+
+## Asset Management
+
+Endpoints: `/api/v1/clinical-assets`, `/api/v1/exam-evidences` and `/api/v1/emergency-reports`. Each one has `GET`
+(list), `GET /{id}`, `POST` and `PUT /{id}`; there is no `DELETE`.
+
+- Files are uploaded by the browser to Cloudinary; the API stores only the metadata. `storageUrl` (and a non-empty
+  `fileUrl`) must be `https://res.cloudinary.com/...` (`400`); `contentType` must be `image/jpeg`, `image/png`,
+  `image/webp` or `application/pdf` (`415 Unsupported Media Type`, TS06).
+- Same access rules as Monitoring, decided by the older adult (for evidences, the older adult of the exam, read from
+  Monitoring through `IMonitoringContextFacade` in `Monitoring/Interfaces/ACL`).
+- Evidences: the file must belong to the older adult of the exam (`400`) and is linked once (`409`); only the
+  description changes. `GET ?examId=1&examId=2` leaves out what the requester cannot read.
+- Emergency reports: family members with an `Active` access can record them too (the frontend exports the summary for
+  both roles). `POST` accepts `Pending`, `Generated` or `Failed` and an empty or `null` `fileUrl`; `Generated` and
+  `Failed` are final on `PUT` (author only). `generatedByUserId`, `generatedAt`, `uploadedAt` and `uploadedByUserId`
+  are set by the server.
 
 ## Conventions
 
