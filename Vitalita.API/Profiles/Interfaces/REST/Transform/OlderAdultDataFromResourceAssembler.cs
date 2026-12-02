@@ -31,7 +31,8 @@ public static class OlderAdultDataFromResourceAssembler
                 ? EmergencyContact.Empty
                 : EmergencyContact.Create(contact.Name, contact.PhoneNumber, ParseRelationship(contact.Relationship)),
             resource.Observations,
-            Enum.TryParse<OlderAdultStatus>(resource.Status, out var status) ? status : defaultStatus);
+            Enum.TryParse<OlderAdultStatus>(resource.Status, out var status) ? status : defaultStatus,
+            resource.PhotoUrl);
     }
 
     private static FamilyRelationship? ParseRelationship(string? value) =>

@@ -48,6 +48,34 @@ public sealed class ProfilesEndpointsTests(VitalitaApiFactory factory) : ApiTest
         Assert.Equal(2, olderAdult.Json.GetProperty("chronicConditions").GetArrayLength());
         Assert.Equal("Son", olderAdult.Json.GetProperty("emergencyContact").GetProperty("relationship").GetString());
         Assert.Equal("Active", olderAdult.Str("status"));
+        Assert.Equal("", olderAdult.Str("photoUrl"));
+    }
+
+    [Fact]
+    public async Task OlderAdultPhoto_IsOptional_ValidatedLikeTheCaregiverPhoto_AndCanBeRemoved()
+    {
+        const string photo = "https://res.cloudinary.com/demo/image/upload/v1/vitalita/older-adults/maria.jpg";
+        var caregiver = await Given.CaregiverAsync();
+        object Body(string? photoUrl) => new
+        {
+            caregiverId = caregiver.ProfileId, firstName = "María", lastName = "Rodríguez", birthDate = "1948-03-12",
+            status = "Active", photoUrl
+        };
+
+        var olderAdult = (await Api.PostAsync("/older-adults", Body(photo), caregiver.Token))
+            .ShouldBe(HttpStatusCode.Created);
+        Assert.Equal(photo, olderAdult.Str("photoUrl"));
+        Assert.Equal(photo, (await Api.GetAsync($"/older-adults/{olderAdult.Id}", caregiver.Token))
+            .ShouldBe(HttpStatusCode.OK).Str("photoUrl"));
+
+        (await Api.PostAsync("/older-adults", Body("ftp://example.com/maria.jpg"), caregiver.Token))
+            .ShouldBeValidationProblem("photoUrl", Messages.PhotoUrlFormat);
+        (await Api.PostAsync("/older-adults", Body("https://example.com/" + new string('a', 490)), caregiver.Token))
+            .ShouldBeValidationProblem("photoUrl", Messages.PhotoUrlFormat);
+
+        var removed = (await Api.PutAsync($"/older-adults/{olderAdult.Id}", Body(""), caregiver.Token))
+            .ShouldBe(HttpStatusCode.OK);
+        Assert.Equal("", removed.Str("photoUrl"));
     }
 
     [Fact]
