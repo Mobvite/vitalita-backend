@@ -23,6 +23,7 @@ public static class Messages
     public const string NoValidInvitation = "There is no pending invitation for your email.";
     public const string ProfileAlreadyExists = "This user already has a profile.";
     public const string DocumentNumberFormat = "The DNI must have 8 digits.";
+    public const string PhotoUrlFormat = "The photo must be an http or https URL of up to 500 characters.";
     public const string InvitationAlreadyExists = "This email already has a pending or active access to the older adult.";
     public const string OlderAdultCaregiverChangeNotAllowed =
         "The caregiver in charge of an older adult cannot be changed.";

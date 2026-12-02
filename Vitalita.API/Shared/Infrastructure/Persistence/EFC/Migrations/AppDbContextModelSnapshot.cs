@@ -1009,6 +1009,12 @@ namespace Vitalita.API.Shared.Infrastructure.Persistence.EFC.Migrations
                         .HasColumnType("varchar(1000)")
                         .HasColumnName("observations");
 
+                    b.Property<string>("PhotoUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("photo_url");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)

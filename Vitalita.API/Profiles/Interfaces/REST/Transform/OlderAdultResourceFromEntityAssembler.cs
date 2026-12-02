@@ -19,5 +19,5 @@ public static class OlderAdultResourceFromEntityAssembler
             entity.DocumentNumber, entity.BloodType, [..entity.Allergies], [..entity.ChronicConditions],
             new EmergencyContactResource(entity.EmergencyContact.Name, entity.EmergencyContact.PhoneNumber,
                 entity.EmergencyContact.Relationship?.ToString() ?? string.Empty),
-            entity.Observations, entity.Status);
+            entity.Observations, entity.Status, entity.PhotoUrl);
 }

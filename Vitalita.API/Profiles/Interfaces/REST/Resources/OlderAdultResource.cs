@@ -17,6 +17,7 @@ namespace Vitalita.API.Profiles.Interfaces.REST.Resources;
 /// <param name="EmergencyContact">Person to call in an emergency.</param>
 /// <param name="Observations">Care observations.</param>
 /// <param name="Status">Active, Inactive or Archived.</param>
+/// <param name="PhotoUrl">Photo URL (may be empty).</param>
 public record OlderAdultResource(
     int Id,
     int CaregiverId,
@@ -29,4 +30,5 @@ public record OlderAdultResource(
     IReadOnlyList<string> ChronicConditions,
     EmergencyContactResource EmergencyContact,
     string Observations,
-    OlderAdultStatus Status);
+    OlderAdultStatus Status,
+    string PhotoUrl);
