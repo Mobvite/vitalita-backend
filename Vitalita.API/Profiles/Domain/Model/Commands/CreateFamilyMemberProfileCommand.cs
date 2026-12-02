@@ -10,9 +10,11 @@ namespace Vitalita.API.Profiles.Domain.Model.Commands;
 /// <param name="FirstName">First name.</param>
 /// <param name="LastName">Last name.</param>
 /// <param name="PhoneNumber">Phone number.</param>
+/// <param name="PhotoUrl">Photo URL.</param>
 public record CreateFamilyMemberProfileCommand(
     Requester Requester,
     int UserId,
     string FirstName,
     string LastName,
-    string? PhoneNumber);
+    string? PhoneNumber,
+    string? PhotoUrl = null);

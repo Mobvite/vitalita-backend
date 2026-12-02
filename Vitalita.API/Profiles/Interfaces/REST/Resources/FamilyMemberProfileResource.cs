@@ -8,4 +8,11 @@ namespace Vitalita.API.Profiles.Interfaces.REST.Resources;
 /// <param name="FirstName">First name.</param>
 /// <param name="LastName">Last name.</param>
 /// <param name="PhoneNumber">Phone number (may be empty).</param>
-public record FamilyMemberProfileResource(int Id, int UserId, string FirstName, string LastName, string PhoneNumber);
+/// <param name="PhotoUrl">Photo URL (may be empty).</param>
+public record FamilyMemberProfileResource(
+    int Id,
+    int UserId,
+    string FirstName,
+    string LastName,
+    string PhoneNumber,
+    string PhotoUrl);

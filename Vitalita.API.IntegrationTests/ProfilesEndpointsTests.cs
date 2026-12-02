@@ -156,6 +156,39 @@ public sealed class ProfilesEndpointsTests(VitalitaApiFactory factory) : ApiTest
             .ShouldBe(HttpStatusCode.Created);
         Assert.Equal(invited.UserId, profile.Json.GetProperty("userId").GetInt32());
         Assert.Equal("945222333", profile.Str("phoneNumber"));
+        Assert.Equal("", profile.Str("photoUrl"));
+    }
+
+    [Fact]
+    public async Task FamilyMemberPhoto_IsOptional_ValidatedLikeTheCaregiverPhoto_AndCanBeRemoved()
+    {
+        const string photo = "https://res.cloudinary.com/demo/image/upload/v1/vitalita/family-members/carla.jpg";
+        var caregiver = await Given.CaregiverAsync();
+        var olderAdultId = await Given.OlderAdultAsync(caregiver);
+        var email = Scenario.UniqueEmail("family-photo");
+        await Given.InviteAsync(caregiver, olderAdultId, email);
+        var family = await Given.SignUpWithEmailAsync("FamilyMember", email);
+        object Body(string? photoUrl) => new
+        {
+            userId = family.UserId, firstName = "Carla", lastName = "Rodríguez", photoUrl
+        };
+
+        (await Api.PostAsync("/family-member-profiles", Body("ftp://example.com/carla.jpg"), family.Token))
+            .ShouldBeValidationProblem("photoUrl", Messages.PhotoUrlFormat);
+        (await Api.PostAsync("/family-member-profiles", Body("https://example.com/" + new string('a', 490)),
+            family.Token)).ShouldBeValidationProblem("photoUrl", Messages.PhotoUrlFormat);
+
+        var profile = (await Api.PostAsync("/family-member-profiles", Body(photo), family.Token))
+            .ShouldBe(HttpStatusCode.Created);
+        Assert.Equal(photo, profile.Str("photoUrl"));
+        Assert.Equal(photo, (await Api.GetAsync($"/family-member-profiles/{profile.Id}", family.Token))
+            .ShouldBe(HttpStatusCode.OK).Str("photoUrl"));
+
+        (await Api.PutAsync($"/family-member-profiles/{profile.Id}", Body("not-a-url"), family.Token))
+            .ShouldBeValidationProblem("photoUrl", Messages.PhotoUrlFormat);
+        var removed = (await Api.PutAsync($"/family-member-profiles/{profile.Id}", Body(""), family.Token))
+            .ShouldBe(HttpStatusCode.OK);
+        Assert.Equal("", removed.Str("photoUrl"));
     }
 
     [Fact]

@@ -18,5 +18,6 @@ public static class UpdateFamilyMemberProfileCommandFromResourceAssembler
     /// <returns>The command.</returns>
     public static UpdateFamilyMemberProfileCommand ToCommandFromResource(int id, Requester requester,
         SaveFamilyMemberProfileResource resource) =>
-        new(id, requester, resource.UserId!.Value, resource.FirstName, resource.LastName, resource.PhoneNumber);
+        new(id, requester, resource.UserId!.Value, resource.FirstName, resource.LastName, resource.PhoneNumber,
+            resource.PhotoUrl);
 }

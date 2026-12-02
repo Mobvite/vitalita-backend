@@ -61,7 +61,7 @@ public class FamilyMemberProfileCommandService(
             return Fail(CreateFamilyMemberProfileError.DuplicateProfile);
 
         var profile = new FamilyMemberProfile(command.UserId, command.FirstName, command.LastName,
-            command.PhoneNumber);
+            command.PhoneNumber, command.PhotoUrl);
         try
         {
             await familyMemberProfileRepository.AddAsync(profile, cancellationToken);
@@ -94,7 +94,8 @@ public class FamilyMemberProfileCommandService(
 
         try
         {
-            profile.Update(command.UserId, command.FirstName, command.LastName, command.PhoneNumber);
+            profile.Update(command.UserId, command.FirstName, command.LastName, command.PhoneNumber,
+                command.PhotoUrl);
         }
         catch (OwnerChangeNotAllowedException)
         {

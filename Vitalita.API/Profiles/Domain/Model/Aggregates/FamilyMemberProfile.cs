@@ -15,7 +15,7 @@ public class FamilyMemberProfile : IAuditableEntity
     /// </summary>
     protected FamilyMemberProfile()
     {
-        FirstName = LastName = PhoneNumber = string.Empty;
+        FirstName = LastName = PhoneNumber = PhotoUrl = string.Empty;
     }
 
     /// <summary>
@@ -25,13 +25,15 @@ public class FamilyMemberProfile : IAuditableEntity
     /// <param name="firstName">First name (required).</param>
     /// <param name="lastName">Last name (required).</param>
     /// <param name="phoneNumber">Phone number.</param>
+    /// <param name="photoUrl">Photo URL (empty or <c>null</c> when there is no photo).</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="userId" /> is not positive.</exception>
     /// <exception cref="ArgumentException">Thrown when a name is empty.</exception>
-    public FamilyMemberProfile(int userId, string firstName, string lastName, string? phoneNumber) : this()
+    public FamilyMemberProfile(int userId, string firstName, string lastName, string? phoneNumber,
+        string? photoUrl = null) : this()
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userId);
         UserId = userId;
-        SetData(firstName, lastName, phoneNumber);
+        SetData(firstName, lastName, phoneNumber, photoUrl);
     }
 
     /// <summary>Gets the server-generated identifier.</summary>
@@ -49,6 +51,9 @@ public class FamilyMemberProfile : IAuditableEntity
     /// <summary>Gets the phone number (may be empty).</summary>
     public string PhoneNumber { get; private set; }
 
+    /// <summary>Gets the photo URL (empty when there is no photo).</summary>
+    public string PhotoUrl { get; private set; }
+
     /// <inheritdoc />
     public DateTime? CreatedAt { get; set; }
 
@@ -62,19 +67,21 @@ public class FamilyMemberProfile : IAuditableEntity
     /// <param name="firstName">First name (required).</param>
     /// <param name="lastName">Last name (required).</param>
     /// <param name="phoneNumber">Phone number.</param>
+    /// <param name="photoUrl">Photo URL (empty or <c>null</c> removes the photo).</param>
     /// <exception cref="OwnerChangeNotAllowedException">Thrown when <paramref name="userId" /> is another user.</exception>
-    public void Update(int userId, string firstName, string lastName, string? phoneNumber)
+    public void Update(int userId, string firstName, string lastName, string? phoneNumber, string? photoUrl = null)
     {
         if (userId != UserId) throw new OwnerChangeNotAllowedException();
-        SetData(firstName, lastName, phoneNumber);
+        SetData(firstName, lastName, phoneNumber, photoUrl);
     }
 
-    private void SetData(string firstName, string lastName, string? phoneNumber)
+    private void SetData(string firstName, string lastName, string? phoneNumber, string? photoUrl)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(firstName);
         ArgumentException.ThrowIfNullOrWhiteSpace(lastName);
         FirstName = TextNormalizer.Clean(firstName);
         LastName = TextNormalizer.Clean(lastName);
         PhoneNumber = TextNormalizer.Clean(phoneNumber);
+        PhotoUrl = TextNormalizer.Clean(photoUrl);
     }
 }
