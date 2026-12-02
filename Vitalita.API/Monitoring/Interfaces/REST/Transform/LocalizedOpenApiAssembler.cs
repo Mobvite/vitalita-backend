@@ -15,7 +15,11 @@ namespace Vitalita.API.Monitoring.Interfaces.REST.Transform;
 public static class LocalizedOpenApiAssembler
 {
     private static readonly IReadOnlySet<string> Controllers =
-        new HashSet<string> { "DailyReports", "VitalSigns", "Medications" };
+        new HashSet<string>
+        {
+            "DailyReports", "VitalSigns", "Medications", "MedicationAdministrations", "MedicalAppointments",
+            "MedicalExams", "CareActivities"
+        };
 
     private static readonly IReadOnlyDictionary<string, string> ListResponses = new Dictionary<string, string>
     {
@@ -67,7 +71,23 @@ public static class LocalizedOpenApiAssembler
         ["GetMedications"] = ListResponses,
         ["GetMedicationById"] = ItemResponses,
         ["CreateMedication"] = CreateResponses,
-        ["UpdateMedication"] = UpdateResponses
+        ["UpdateMedication"] = UpdateResponses,
+        ["GetMedicationAdministrations"] = ListResponses,
+        ["GetMedicationAdministrationById"] = ItemResponses,
+        ["CreateMedicationAdministration"] = CreateResponses,
+        ["UpdateMedicationAdministration"] = UpdateResponses,
+        ["GetMedicalAppointments"] = ListResponses,
+        ["GetMedicalAppointmentById"] = ItemResponses,
+        ["CreateMedicalAppointment"] = CreateResponses,
+        ["UpdateMedicalAppointment"] = UpdateResponses,
+        ["GetMedicalExams"] = ListResponses,
+        ["GetMedicalExamById"] = ItemResponses,
+        ["CreateMedicalExam"] = CreateResponses,
+        ["UpdateMedicalExam"] = UpdateResponses,
+        ["GetCareActivities"] = ListResponses,
+        ["GetCareActivityById"] = ItemResponses,
+        ["CreateCareActivity"] = CreateResponses,
+        ["UpdateCareActivity"] = UpdateResponses
     };
 
     private static readonly Dictionary<Type, string> SchemaResources = new()
@@ -77,7 +97,15 @@ public static class LocalizedOpenApiAssembler
         [typeof(VitalSignResource)] = "MonitoringVitalSignResourceSchema",
         [typeof(SaveVitalSignResource)] = "MonitoringSaveVitalSignResourceSchema",
         [typeof(MedicationResource)] = "MonitoringMedicationResourceSchema",
-        [typeof(SaveMedicationResource)] = "MonitoringSaveMedicationResourceSchema"
+        [typeof(SaveMedicationResource)] = "MonitoringSaveMedicationResourceSchema",
+        [typeof(MedicationAdministrationResource)] = "MonitoringMedicationAdministrationResourceSchema",
+        [typeof(SaveMedicationAdministrationResource)] = "MonitoringSaveMedicationAdministrationResourceSchema",
+        [typeof(MedicalAppointmentResource)] = "MonitoringMedicalAppointmentResourceSchema",
+        [typeof(SaveMedicalAppointmentResource)] = "MonitoringSaveMedicalAppointmentResourceSchema",
+        [typeof(MedicalExamResource)] = "MonitoringMedicalExamResourceSchema",
+        [typeof(SaveMedicalExamResource)] = "MonitoringSaveMedicalExamResourceSchema",
+        [typeof(CareActivityResource)] = "MonitoringCareActivityResourceSchema",
+        [typeof(SaveCareActivityResource)] = "MonitoringSaveCareActivityResourceSchema"
     };
 
     private static readonly Dictionary<string, (string Description, JsonNode? Example)> PropertyResources = new()
@@ -99,9 +127,51 @@ public static class LocalizedOpenApiAssembler
         ["frequency"] = ("MonitoringFrequencyProperty", JsonValue.Create("Cada 12 horas")),
         ["scheduleTimes"] = ("MonitoringScheduleTimesProperty", new JsonArray("08:00", "20:00")),
         ["instructions"] = ("MonitoringInstructionsProperty", JsonValue.Create("Tomar con el almuerzo.")),
-        ["active"] = ("MonitoringActiveProperty", JsonValue.Create(true))
+        ["active"] = ("MonitoringActiveProperty", JsonValue.Create(true)),
+        ["medicationId"] = ("MonitoringMedicationIdProperty", JsonValue.Create(1)),
+        ["scheduledTime"] = ("MonitoringScheduledTimeProperty", JsonValue.Create("08:00")),
+        ["administeredAt"] = ("MonitoringAdministeredAtProperty", JsonValue.Create("2026-11-11T13:05:00Z")),
+        ["dosageGiven"] = ("MonitoringDosageGivenProperty", JsonValue.Create("50 mg")),
+        ["specialty"] = ("MonitoringSpecialtyProperty", JsonValue.Create("Cardiología")),
+        ["doctorName"] = ("MonitoringDoctorNameProperty", JsonValue.Create("Dr. Carlos Mendoza")),
+        ["location"] = ("MonitoringLocationProperty", JsonValue.Create("Clínica San Felipe")),
+        ["scheduledAt"] = ("MonitoringScheduledAtProperty", JsonValue.Create("2026-12-19T15:30:00Z")),
+        ["result"] = ("MonitoringResultProperty", JsonValue.Create("Presión controlada. Mantener tratamiento.")),
+        ["examType"] = ("MonitoringExamTypeProperty", JsonValue.Create("Hemograma completo")),
+        ["category"] = ("MonitoringCategoryProperty", JsonValue.Create("Laboratory")),
+        ["performedAt"] = ("MonitoringPerformedAtProperty", JsonValue.Create("2026-11-11T13:00:00Z")),
+        ["resultSummary"] = ("MonitoringResultSummaryProperty", JsonValue.Create("Valores dentro del rango normal.")),
+        ["activityType"] = ("MonitoringActivityTypeProperty", JsonValue.Create("Therapy")),
+        ["description"] = ("MonitoringDescriptionProperty",
+            JsonValue.Create("Caminata de 20 minutos en el parque con apoyo del andador.")),
+        ["completed"] = ("MonitoringCompletedProperty", JsonValue.Create(true))
     };
 
+    // Properties whose meaning depends on the resource (for example the status of each record).
+    private static readonly Dictionary<(Type Type, string Property), (string Description, JsonNode? Example)>
+        TypePropertyResources = new()
+        {
+            [(typeof(MedicationAdministrationResource), "status")] =
+                ("MonitoringAdministrationStatusProperty", JsonValue.Create("Administered")),
+            [(typeof(SaveMedicationAdministrationResource), "status")] =
+                ("MonitoringAdministrationStatusProperty", JsonValue.Create("Administered")),
+            [(typeof(MedicalAppointmentResource), "status")] =
+                ("MonitoringAppointmentStatusProperty", JsonValue.Create("Scheduled")),
+            [(typeof(SaveMedicalAppointmentResource), "status")] =
+                ("MonitoringAppointmentStatusProperty", JsonValue.Create("Scheduled")),
+            [(typeof(MedicalExamResource), "status")] =
+                ("MonitoringExamStatusProperty", JsonValue.Create("PendingResult")),
+            [(typeof(SaveMedicalExamResource), "status")] =
+                ("MonitoringExamStatusProperty", JsonValue.Create("PendingResult")),
+            [(typeof(MedicalAppointmentResource), "observations")] =
+                ("MonitoringAppointmentObservationsProperty", JsonValue.Create("Control en tres meses.")),
+            [(typeof(SaveMedicalAppointmentResource), "observations")] =
+                ("MonitoringAppointmentObservationsProperty", JsonValue.Create("Control en tres meses.")),
+            [(typeof(MedicationAdministrationResource), "recordedByUserId")] =
+                ("MonitoringRecordAuthorProperty", JsonValue.Create(1)),
+            [(typeof(CareActivityResource), "recordedByUserId")] =
+                ("MonitoringRecordAuthorProperty", JsonValue.Create(1))
+        };
 
     /// <summary>
     ///     Localizes the summary, description, operation id and response descriptions of the Monitoring operations.
@@ -153,8 +223,10 @@ public static class LocalizedOpenApiAssembler
             schema.Description = localizer[schemaKey].Value;
 
         var declaringType = context.JsonPropertyInfo?.DeclaringType;
-        if (declaringType is null || !SchemaResources.ContainsKey(declaringType) ||
-            !PropertyResources.TryGetValue(context.JsonPropertyInfo!.Name, out var property))
+        if (declaringType is null || !SchemaResources.ContainsKey(declaringType)) return Task.CompletedTask;
+        var name = context.JsonPropertyInfo!.Name;
+        if (!TypePropertyResources.TryGetValue((declaringType, name), out var property) &&
+            !PropertyResources.TryGetValue(name, out property))
             return Task.CompletedTask;
 
         schema.Description = localizer[property.Description].Value;

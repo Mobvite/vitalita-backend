@@ -4,6 +4,7 @@ using Vitalita.API.Monitoring.Application.Internal.OutboundServices;
 using Vitalita.API.Monitoring.Application.Internal.Policies;
 using Vitalita.API.Monitoring.Application.Internal.QueryServices;
 using Vitalita.API.Monitoring.Domain.Model.Aggregates;
+using Vitalita.API.Monitoring.Domain.Model.ValueObjects;
 using Vitalita.API.Monitoring.Domain.Repositories;
 using Vitalita.API.Shared.Domain.Model.ValueObjects;
 using Vitalita.API.Tests.IAM.Fakes;
@@ -36,6 +37,66 @@ internal sealed class InMemoryMedicationRepository : InMemoryRepository<Medicati
         CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<Medication>>(Items.Where(item => active is null || item.Active == active)
             .ToList());
+}
+
+internal sealed class InMemoryMedicationAdministrationRepository
+    : InMemoryRepository<MedicationAdministration>, IMedicationAdministrationRepository
+{
+    public Task<IReadOnlyList<MedicationAdministration>> FindByOlderAdultIdAsync(int olderAdultId,
+        int? medicationId = null, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<MedicationAdministration>>(Items.Where(item =>
+            item.OlderAdultId == olderAdultId && (medicationId is null || item.MedicationId == medicationId)).ToList());
+
+    public Task<IReadOnlyList<MedicationAdministration>> FindAllAsync(int? medicationId = null,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<MedicationAdministration>>(Items
+            .Where(item => medicationId is null || item.MedicationId == medicationId).ToList());
+
+    public Task<IReadOnlyList<MedicationAdministration>> FindDosesAsync(int medicationId, string scheduledTime,
+        DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<MedicationAdministration>>(Items.Where(item =>
+            item.MedicationId == medicationId && item.ScheduledTime == scheduledTime &&
+            item.AdministeredAt >= fromUtc && item.AdministeredAt < toUtc).ToList());
+}
+
+internal sealed class InMemoryMedicalAppointmentRepository
+    : InMemoryRepository<MedicalAppointment>, IMedicalAppointmentRepository
+{
+    public Task<IReadOnlyList<MedicalAppointment>> FindByOlderAdultIdAsync(int olderAdultId,
+        AppointmentStatus? status = null, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<MedicalAppointment>>(Items
+            .Where(item => item.OlderAdultId == olderAdultId && (status is null || item.Status == status)).ToList());
+
+    public Task<IReadOnlyList<MedicalAppointment>> FindAllAsync(AppointmentStatus? status = null,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<MedicalAppointment>>(Items
+            .Where(item => status is null || item.Status == status).ToList());
+}
+
+internal sealed class InMemoryMedicalExamRepository : InMemoryRepository<MedicalExam>, IMedicalExamRepository
+{
+    public Task<IReadOnlyList<MedicalExam>> FindByOlderAdultIdAsync(int olderAdultId, ExamCategory? category = null,
+        ExamStatus? status = null, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<MedicalExam>>(Items.Where(item => item.OlderAdultId == olderAdultId &&
+            (category is null || item.Category == category) && (status is null || item.Status == status)).ToList());
+
+    public Task<IReadOnlyList<MedicalExam>> FindAllAsync(ExamCategory? category = null, ExamStatus? status = null,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<MedicalExam>>(Items.Where(item =>
+            (category is null || item.Category == category) && (status is null || item.Status == status)).ToList());
+}
+
+internal sealed class InMemoryCareActivityRepository : InMemoryRepository<CareActivity>, ICareActivityRepository
+{
+    public Task<IReadOnlyList<CareActivity>> FindByOlderAdultIdAsync(int olderAdultId,
+        CareActivityType? activityType = null, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<CareActivity>>(Items.Where(item => item.OlderAdultId == olderAdultId &&
+            (activityType is null || item.ActivityType == activityType)).ToList());
+
+    public Task<IReadOnlyList<CareActivity>> FindAllAsync(CareActivityType? activityType = null,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<CareActivity>>(Items
+            .Where(item => activityType is null || item.ActivityType == activityType).ToList());
 }
 
 /// <summary>
@@ -83,6 +144,10 @@ internal sealed class MonitoringWorld
     public InMemoryDailyReportRepository Reports { get; } = new();
     public InMemoryVitalSignRepository Signs { get; } = new();
     public InMemoryMedicationRepository Medications { get; } = new();
+    public InMemoryMedicationAdministrationRepository Administrations { get; } = new();
+    public InMemoryMedicalAppointmentRepository Appointments { get; } = new();
+    public InMemoryMedicalExamRepository Exams { get; } = new();
+    public InMemoryCareActivityRepository Activities { get; } = new();
     public FakeUnitOfWork UnitOfWork { get; } = new();
     public FixedClock Clock { get; } = new(Now);
 
@@ -113,7 +178,43 @@ internal sealed class MonitoringWorld
 
     public MedicationQueryService MedicationQueries() => new(Medications, Policy);
 
+    public MedicationAdministrationCommandService AdministrationCommands() =>
+        new(Administrations, Medications, Policy, Clock, UnitOfWork,
+            NullLogger<MedicationAdministrationCommandService>.Instance);
+
+    public MedicalAppointmentCommandService AppointmentCommands() =>
+        new(Appointments, Policy, UnitOfWork, NullLogger<MedicalAppointmentCommandService>.Instance);
+
+    public MedicalExamCommandService ExamCommands() =>
+        new(Exams, Policy, UnitOfWork, NullLogger<MedicalExamCommandService>.Instance);
+
+    public CareActivityCommandService ActivityCommands() =>
+        new(Activities, Policy, Clock, UnitOfWork, NullLogger<CareActivityCommandService>.Instance);
+
+    public MedicationAdministrationQueryService AdministrationQueries() => new(Administrations, Policy);
+
+    public MedicalAppointmentQueryService AppointmentQueries() => new(Appointments, Policy);
+
+    public MedicalExamQueryService ExamQueries() => new(Exams, Policy);
+
+    public CareActivityQueryService ActivityQueries() => new(Activities, Policy);
+
     public static MedicationData MedicationData(bool active = true, params string[] times) =>
         new(" Losartán ", "50 mg", "Cada 24 horas", times.Length == 0 ? ["12:00"] : times, "Con el almuerzo.",
             active);
+
+    public static MedicationAdministrationData Dose(string time = "12:00", DateTime? at = null,
+        AdministrationStatus status = AdministrationStatus.Administered) =>
+        new(time, at ?? Now, "50 mg", status);
+
+    public static MedicalAppointmentData Appointment(AppointmentStatus status = AppointmentStatus.Scheduled,
+        string? result = null) =>
+        new(" Cardiología ", "Dr. Carlos Mendoza", "Clínica San Felipe", Now.AddDays(7), status, result, null);
+
+    public static MedicalExamData Exam(ExamStatus status = ExamStatus.PendingResult, string? resultSummary = null,
+        DateTime? performedAt = null) =>
+        new(" Hemograma completo ", ExamCategory.Laboratory, performedAt ?? Now, resultSummary, status);
+
+    public static CareActivityData Activity(CareActivityType type = CareActivityType.Therapy, DateTime? at = null) =>
+        new(type, " Caminata de 20 minutos. ", at ?? Now, true);
 }

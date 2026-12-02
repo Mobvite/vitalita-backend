@@ -111,6 +111,102 @@ public static class ActionResultFromMonitoringErrorAssembler
         };
 
     /// <summary>
+    ///     Converts a medication administration command error into <c>400</c>, <c>403</c>, <c>404</c>, <c>409</c> or
+    ///     <c>500</c>.
+    /// </summary>
+    /// <param name="error">The error.</param>
+    /// <param name="controller">The controller that handles the request.</param>
+    /// <param name="localizer">The localizer.</param>
+    /// <returns>The problem response.</returns>
+    public static ActionResult ToActionResult(MedicationAdministrationCommandError error, ControllerBase controller,
+        IStringLocalizer<SharedResource> localizer) =>
+        error switch
+        {
+            MedicationAdministrationCommandError.NotFound =>
+                Problem(controller, StatusCodes.Status404NotFound, localizer["MedicationAdministrationNotFound"]),
+            MedicationAdministrationCommandError.Forbidden => Forbidden(controller, localizer),
+            MedicationAdministrationCommandError.OlderAdultNotFound => OlderAdultNotFound(controller, localizer),
+            MedicationAdministrationCommandError.OlderAdultChangeNotAllowed => OlderAdultChange(controller, localizer),
+            MedicationAdministrationCommandError.MedicationNotFound =>
+                FieldProblem(controller, "medicationId", localizer["MedicationOfOlderAdultNotFound"]),
+            MedicationAdministrationCommandError.MedicationChangeNotAllowed =>
+                Problem(controller, StatusCodes.Status409Conflict, localizer["MedicationChangeNotAllowed"]),
+            MedicationAdministrationCommandError.InvalidScheduledTime =>
+                FieldProblem(controller, "scheduledTime", localizer["ScheduledTimeFormat"]),
+            MedicationAdministrationCommandError.DuplicateDose =>
+                Problem(controller, StatusCodes.Status409Conflict, localizer["DuplicateDose"]),
+            MedicationAdministrationCommandError.InstantInFuture =>
+                FieldProblem(controller, "administeredAt", localizer["InstantInFuture"]),
+            _ => ServerError(controller, localizer)
+        };
+
+    /// <summary>
+    ///     Converts a medical appointment command error into <c>400</c>, <c>403</c>, <c>404</c>, <c>409</c> or
+    ///     <c>500</c>.
+    /// </summary>
+    /// <param name="error">The error.</param>
+    /// <param name="controller">The controller that handles the request.</param>
+    /// <param name="localizer">The localizer.</param>
+    /// <returns>The problem response.</returns>
+    public static ActionResult ToActionResult(MedicalAppointmentCommandError error, ControllerBase controller,
+        IStringLocalizer<SharedResource> localizer) =>
+        error switch
+        {
+            MedicalAppointmentCommandError.NotFound =>
+                Problem(controller, StatusCodes.Status404NotFound, localizer["MedicalAppointmentNotFound"]),
+            MedicalAppointmentCommandError.Forbidden => Forbidden(controller, localizer),
+            MedicalAppointmentCommandError.OlderAdultNotFound => OlderAdultNotFound(controller, localizer),
+            MedicalAppointmentCommandError.OlderAdultChangeNotAllowed => OlderAdultChange(controller, localizer),
+            MedicalAppointmentCommandError.StatusTransitionNotAllowed =>
+                Problem(controller, StatusCodes.Status409Conflict, localizer["AppointmentStatusTransitionNotAllowed"]),
+            _ => ServerError(controller, localizer)
+        };
+
+    /// <summary>
+    ///     Converts a medical exam command error into <c>400</c>, <c>403</c>, <c>404</c>, <c>409</c> or <c>500</c>.
+    /// </summary>
+    /// <param name="error">The error.</param>
+    /// <param name="controller">The controller that handles the request.</param>
+    /// <param name="localizer">The localizer.</param>
+    /// <returns>The problem response.</returns>
+    public static ActionResult ToActionResult(MedicalExamCommandError error, ControllerBase controller,
+        IStringLocalizer<SharedResource> localizer) =>
+        error switch
+        {
+            MedicalExamCommandError.NotFound =>
+                Problem(controller, StatusCodes.Status404NotFound, localizer["MedicalExamNotFound"]),
+            MedicalExamCommandError.Forbidden => Forbidden(controller, localizer),
+            MedicalExamCommandError.OlderAdultNotFound => OlderAdultNotFound(controller, localizer),
+            MedicalExamCommandError.OlderAdultChangeNotAllowed => OlderAdultChange(controller, localizer),
+            MedicalExamCommandError.ResultSummaryRequired =>
+                FieldProblem(controller, "resultSummary", localizer["ResultSummaryRequired"]),
+            MedicalExamCommandError.StatusTransitionNotAllowed =>
+                Problem(controller, StatusCodes.Status409Conflict, localizer["ExamStatusTransitionNotAllowed"]),
+            _ => ServerError(controller, localizer)
+        };
+
+    /// <summary>
+    ///     Converts a care activity command error into <c>400</c>, <c>403</c>, <c>404</c>, <c>409</c> or <c>500</c>.
+    /// </summary>
+    /// <param name="error">The error.</param>
+    /// <param name="controller">The controller that handles the request.</param>
+    /// <param name="localizer">The localizer.</param>
+    /// <returns>The problem response.</returns>
+    public static ActionResult ToActionResult(CareActivityCommandError error, ControllerBase controller,
+        IStringLocalizer<SharedResource> localizer) =>
+        error switch
+        {
+            CareActivityCommandError.NotFound =>
+                Problem(controller, StatusCodes.Status404NotFound, localizer["CareActivityNotFound"]),
+            CareActivityCommandError.Forbidden => Forbidden(controller, localizer),
+            CareActivityCommandError.OlderAdultNotFound => OlderAdultNotFound(controller, localizer),
+            CareActivityCommandError.OlderAdultChangeNotAllowed => OlderAdultChange(controller, localizer),
+            CareActivityCommandError.InstantInFuture =>
+                FieldProblem(controller, "performedAt", localizer["InstantInFuture"]),
+            _ => ServerError(controller, localizer)
+        };
+
+    /// <summary>
     ///     Creates the <c>403</c> response used when a requester cannot read or write the records of an older adult.
     /// </summary>
     /// <param name="controller">The controller that handles the request.</param>
