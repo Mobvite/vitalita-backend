@@ -46,6 +46,28 @@ public class ProfileAggregatesTests
     }
 
     [Fact]
+    public void FamilyMemberProfile_WithoutPhoto_KeepsAnEmptyPhotoUrl()
+    {
+        var profile = new FamilyMemberProfile(2, "Renzo", "Rodríguez", "987111222");
+
+        Assert.Equal(string.Empty, profile.PhotoUrl);
+    }
+
+    [Fact]
+    public void FamilyMemberProfile_PhotoUrl_IsTrimmed_AndCanBeChangedOrRemovedOnUpdate()
+    {
+        const string photo = "https://res.cloudinary.com/demo/image/upload/v1/vitalita/family-members/renzo.jpg";
+        var profile = new FamilyMemberProfile(2, "Renzo", "Rodríguez", null, $"  {photo} ");
+        Assert.Equal(photo, profile.PhotoUrl);
+
+        profile.Update(2, "Renzo", "Rodríguez", null, "https://example.com/renzo-2.png");
+        Assert.Equal("https://example.com/renzo-2.png", profile.PhotoUrl);
+
+        profile.Update(2, "Renzo", "Rodríguez", null, null);
+        Assert.Equal(string.Empty, profile.PhotoUrl);
+    }
+
+    [Fact]
     public void Profiles_WithNonPositiveUser_Throw()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new FamilyMemberProfile(0, "Renzo", "R", null));

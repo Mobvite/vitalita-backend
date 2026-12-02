@@ -183,8 +183,10 @@ POST and PUT bodies are the same object as the response, **without `id`**.
 `GET /family-member-profiles?userId=2` or `?id=1&id=3` → `200 [ ... ]`.
 
 ```json
-{ "id": 1, "userId": 2, "firstName": "Renzo", "lastName": "Rodríguez", "phoneNumber": "987111222" }
+{ "id": 1, "userId": 2, "firstName": "Renzo", "lastName": "Rodríguez", "phoneNumber": "987111222", "photoUrl": "" }
 ```
+
+`photoUrl` is optional: empty, or an `http(s)` URL of up to 500 characters (same rule as the caregiver photo).
 
 ### Older adult – `/older-adults`
 

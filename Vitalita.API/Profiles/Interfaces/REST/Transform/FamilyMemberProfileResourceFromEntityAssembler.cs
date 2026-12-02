@@ -14,5 +14,5 @@ public static class FamilyMemberProfileResourceFromEntityAssembler
     /// <param name="entity">The family member profile.</param>
     /// <returns>The resource.</returns>
     public static FamilyMemberProfileResource ToResourceFromEntity(FamilyMemberProfile entity) =>
-        new(entity.Id, entity.UserId, entity.FirstName, entity.LastName, entity.PhoneNumber);
+        new(entity.Id, entity.UserId, entity.FirstName, entity.LastName, entity.PhoneNumber, entity.PhotoUrl);
 }
