@@ -751,7 +751,7 @@
         <value>El registro no existe.</value>
     </data>
     <data name="MonitoringConflictResponse" xml:space="preserve">
-        <value>No se puede cambiar el adulto mayor de un registro.</value>
+        <value>No se puede cambiar el adulto mayor ni el medicamento de un registro, el estado no puede salir de un estado final, o la dosis ya está registrada.</value>
     </data>
     <data name="MonitoringServerErrorResponse" xml:space="preserve">
         <value>Error inesperado del servidor.</value>
@@ -1058,5 +1058,257 @@
     </data>
     <data name="SubscriptionsTokenProperty" xml:space="preserve">
         <value>Token de un solo uso de Culqi Checkout: tkn_... (tarjeta) o ype_... (Yape). Nunca se guarda.</value>
+    </data>
+    <data name="ScheduledTimeFormat" xml:space="preserve">
+        <value>La hora programada debe tener el formato HH:mm (00:00 a 23:59).</value>
+    </data>
+    <data name="InvalidAdministrationStatus" xml:space="preserve">
+        <value>El estado debe ser Pending, Administered o Skipped.</value>
+    </data>
+    <data name="SpecialtyLength" xml:space="preserve">
+        <value>La especialidad puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="DoctorNameLength" xml:space="preserve">
+        <value>El nombre del médico puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="LocationLength" xml:space="preserve">
+        <value>El lugar puede tener como máximo 150 caracteres.</value>
+    </data>
+    <data name="AppointmentResultLength" xml:space="preserve">
+        <value>El resultado puede tener como máximo 1000 caracteres.</value>
+    </data>
+    <data name="InvalidAppointmentStatus" xml:space="preserve">
+        <value>El estado debe ser Scheduled, Completed o Cancelled.</value>
+    </data>
+    <data name="ExamTypeLength" xml:space="preserve">
+        <value>El nombre del examen puede tener como máximo 100 caracteres.</value>
+    </data>
+    <data name="InvalidExamCategory" xml:space="preserve">
+        <value>La categoría debe ser Laboratory, MedicalImaging o Report.</value>
+    </data>
+    <data name="InvalidExamStatus" xml:space="preserve">
+        <value>El estado debe ser Requested, PendingResult o Completed.</value>
+    </data>
+    <data name="ResultSummaryLength" xml:space="preserve">
+        <value>El resumen del resultado puede tener como máximo 1000 caracteres.</value>
+    </data>
+    <data name="InvalidCareActivityType" xml:space="preserve">
+        <value>El tipo de actividad debe ser Observation, Medication, Feeding, Symptom o Therapy.</value>
+    </data>
+    <data name="CareActivityDescriptionLength" xml:space="preserve">
+        <value>La descripción debe tener entre 3 y 1000 caracteres.</value>
+    </data>
+    <data name="MedicationOfOlderAdultNotFound" xml:space="preserve">
+        <value>El medicamento no existe para este adulto mayor.</value>
+    </data>
+    <data name="MedicationChangeNotAllowed" xml:space="preserve">
+        <value>No se puede cambiar el medicamento de una administración.</value>
+    </data>
+    <data name="DuplicateDose" xml:space="preserve">
+        <value>Esta dosis ya está registrada para ese medicamento, hora y día.</value>
+    </data>
+    <data name="AppointmentStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Una cita completada o cancelada no puede cambiar de estado.</value>
+    </data>
+    <data name="ExamStatusTransitionNotAllowed" xml:space="preserve">
+        <value>Un examen completado no puede volver a un estado pendiente.</value>
+    </data>
+    <data name="ResultSummaryRequired" xml:space="preserve">
+        <value>Un examen completado necesita el resumen del resultado.</value>
+    </data>
+    <data name="MedicationAdministrationNotFound" xml:space="preserve">
+        <value>No se encontró la administración del medicamento.</value>
+    </data>
+    <data name="MedicalAppointmentNotFound" xml:space="preserve">
+        <value>No se encontró la cita médica.</value>
+    </data>
+    <data name="MedicalExamNotFound" xml:space="preserve">
+        <value>No se encontró el examen médico.</value>
+    </data>
+    <data name="CareActivityNotFound" xml:space="preserve">
+        <value>No se encontró la actividad de cuidado.</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationsSummary" xml:space="preserve">
+        <value>Obtener administraciones de medicamentos</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve las dosis de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?medicationId= filtra por medicamento.</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationByIdSummary" xml:space="preserve">
+        <value>Obtener una administración de medicamento</value>
+    </data>
+    <data name="MonitoringGetMedicationAdministrationByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateMedicationAdministrationSummary" xml:space="preserve">
+        <value>Registrar la administración de un medicamento</value>
+    </data>
+    <data name="MonitoringCreateMedicationAdministrationDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. recordedByUserId es el usuario del token. El medicamento debe ser del adulto mayor (400); administeredAt no puede estar en el futuro; la misma dosis (medicamento, scheduledTime y día de Perú) no se puede registrar dos veces (409).</value>
+    </data>
+    <data name="MonitoringUpdateMedicationAdministrationSummary" xml:space="preserve">
+        <value>Actualizar una administración de medicamento</value>
+    </data>
+    <data name="MonitoringUpdateMedicationAdministrationDescription" xml:space="preserve">
+        <value>Reemplaza la administración (por ejemplo estado Skipped). Solo el cuidador a cargo; olderAdultId y medicationId no pueden cambiar (409); no puede duplicar otra dosis (409).</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentsSummary" xml:space="preserve">
+        <value>Obtener citas médicas</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve las citas de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?status= filtra por estado.</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentByIdSummary" xml:space="preserve">
+        <value>Obtener una cita médica</value>
+    </data>
+    <data name="MonitoringGetMedicalAppointmentByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateMedicalAppointmentSummary" xml:space="preserve">
+        <value>Registrar una cita médica</value>
+    </data>
+    <data name="MonitoringCreateMedicalAppointmentDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. specialty y scheduledAt son obligatorios; scheduledAt es un instante UTC en el pasado o en el futuro.</value>
+    </data>
+    <data name="MonitoringUpdateMedicalAppointmentSummary" xml:space="preserve">
+        <value>Actualizar, completar o cancelar una cita médica</value>
+    </data>
+    <data name="MonitoringUpdateMedicalAppointmentDescription" xml:space="preserve">
+        <value>Reemplaza la cita. Envía status Completed con result y observations para registrar el resultado, o Cancelled para cancelarla (no hay eliminación). Las citas completadas y canceladas mantienen su estado (409); olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="MonitoringGetMedicalExamsSummary" xml:space="preserve">
+        <value>Obtener exámenes médicos</value>
+    </data>
+    <data name="MonitoringGetMedicalExamsDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve los exámenes de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?category= y ?status= filtran los resultados.</value>
+    </data>
+    <data name="MonitoringGetMedicalExamByIdSummary" xml:space="preserve">
+        <value>Obtener un examen médico</value>
+    </data>
+    <data name="MonitoringGetMedicalExamByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateMedicalExamSummary" xml:space="preserve">
+        <value>Registrar un examen médico</value>
+    </data>
+    <data name="MonitoringCreateMedicalExamDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. performedAt puede estar en el futuro para un examen solicitado. status Completed necesita resultSummary (400).</value>
+    </data>
+    <data name="MonitoringUpdateMedicalExamSummary" xml:space="preserve">
+        <value>Actualizar un examen médico o registrar su resultado</value>
+    </data>
+    <data name="MonitoringUpdateMedicalExamDescription" xml:space="preserve">
+        <value>Reemplaza el examen. Envía status Completed con resultSummary para registrar el resultado. Un examen completado no vuelve a pendiente (409); olderAdultId no puede cambiar (409).</value>
+    </data>
+    <data name="MonitoringGetCareActivitiesSummary" xml:space="preserve">
+        <value>Obtener actividades de cuidado</value>
+    </data>
+    <data name="MonitoringGetCareActivitiesDescription" xml:space="preserve">
+        <value>?olderAdultId= devuelve las actividades y notas de ese adulto mayor (cuidador a cargo, familiar con acceso activo o administrador; 403 si no). Sin filtros, solo administradores. ?activityType= filtra por categoría.</value>
+    </data>
+    <data name="MonitoringGetCareActivityByIdSummary" xml:space="preserve">
+        <value>Obtener una actividad de cuidado</value>
+    </data>
+    <data name="MonitoringGetCareActivityByIdDescription" xml:space="preserve">
+        <value>404 si no existe; 403 si el solicitante no puede leer a su adulto mayor.</value>
+    </data>
+    <data name="MonitoringCreateCareActivitySummary" xml:space="preserve">
+        <value>Registrar una actividad de cuidado</value>
+    </data>
+    <data name="MonitoringCreateCareActivityDescription" xml:space="preserve">
+        <value>Solo el cuidador a cargo. recordedByUserId es el usuario del token. performedAt no puede estar en el futuro; completed es true por defecto.</value>
+    </data>
+    <data name="MonitoringUpdateCareActivitySummary" xml:space="preserve">
+        <value>Actualizar una actividad de cuidado</value>
+    </data>
+    <data name="MonitoringUpdateCareActivityDescription" xml:space="preserve">
+        <value>Reemplaza la actividad. Solo el cuidador a cargo; olderAdultId no puede cambiar (409); se mantiene el autor original.</value>
+    </data>
+    <data name="MonitoringMedicationAdministrationResourceSchema" xml:space="preserve">
+        <value>Dosis de un medicamento administrada (u omitida).</value>
+    </data>
+    <data name="MonitoringSaveMedicationAdministrationResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar una administración de medicamento.</value>
+    </data>
+    <data name="MonitoringMedicalAppointmentResourceSchema" xml:space="preserve">
+        <value>Cita médica de un adulto mayor.</value>
+    </data>
+    <data name="MonitoringSaveMedicalAppointmentResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar una cita médica.</value>
+    </data>
+    <data name="MonitoringMedicalExamResourceSchema" xml:space="preserve">
+        <value>Examen médico de un adulto mayor.</value>
+    </data>
+    <data name="MonitoringSaveMedicalExamResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar un examen médico.</value>
+    </data>
+    <data name="MonitoringCareActivityResourceSchema" xml:space="preserve">
+        <value>Actividad de cuidado, terapia o nota del paciente.</value>
+    </data>
+    <data name="MonitoringSaveCareActivityResourceSchema" xml:space="preserve">
+        <value>Datos para registrar o reemplazar una actividad de cuidado.</value>
+    </data>
+    <data name="MonitoringMedicationIdProperty" xml:space="preserve">
+        <value>Medicamento de la dosis (del mismo adulto mayor).</value>
+    </data>
+    <data name="MonitoringScheduledTimeProperty" xml:space="preserve">
+        <value>Hora programada de la dosis (HH:mm, hora local).</value>
+    </data>
+    <data name="MonitoringAdministeredAtProperty" xml:space="preserve">
+        <value>Instante UTC de la administración (no futuro).</value>
+    </data>
+    <data name="MonitoringDosageGivenProperty" xml:space="preserve">
+        <value>Dosis administrada.</value>
+    </data>
+    <data name="MonitoringAdministrationStatusProperty" xml:space="preserve">
+        <value>Estado de la dosis: Pending, Administered o Skipped.</value>
+    </data>
+    <data name="MonitoringSpecialtyProperty" xml:space="preserve">
+        <value>Especialidad médica.</value>
+    </data>
+    <data name="MonitoringDoctorNameProperty" xml:space="preserve">
+        <value>Nombre del médico.</value>
+    </data>
+    <data name="MonitoringLocationProperty" xml:space="preserve">
+        <value>Clínica u hospital.</value>
+    </data>
+    <data name="MonitoringScheduledAtProperty" xml:space="preserve">
+        <value>Instante UTC de la cita (pasado o futuro).</value>
+    </data>
+    <data name="MonitoringAppointmentStatusProperty" xml:space="preserve">
+        <value>Estado de la cita: Scheduled, Completed o Cancelled.</value>
+    </data>
+    <data name="MonitoringResultProperty" xml:space="preserve">
+        <value>Lo que indicó el médico.</value>
+    </data>
+    <data name="MonitoringAppointmentObservationsProperty" xml:space="preserve">
+        <value>Indicaciones después de la consulta.</value>
+    </data>
+    <data name="MonitoringExamTypeProperty" xml:space="preserve">
+        <value>Nombre del examen.</value>
+    </data>
+    <data name="MonitoringCategoryProperty" xml:space="preserve">
+        <value>Categoría: Laboratory, MedicalImaging o Report.</value>
+    </data>
+    <data name="MonitoringPerformedAtProperty" xml:space="preserve">
+        <value>Instante UTC del examen o actividad.</value>
+    </data>
+    <data name="MonitoringResultSummaryProperty" xml:space="preserve">
+        <value>Resumen del resultado (obligatorio si está completado).</value>
+    </data>
+    <data name="MonitoringExamStatusProperty" xml:space="preserve">
+        <value>Estado del examen: Requested, PendingResult o Completed.</value>
+    </data>
+    <data name="MonitoringActivityTypeProperty" xml:space="preserve">
+        <value>Categoría: Observation, Medication, Feeding, Symptom o Therapy.</value>
+    </data>
+    <data name="MonitoringDescriptionProperty" xml:space="preserve">
+        <value>Qué ocurrió (de 3 a 1000 caracteres).</value>
+    </data>
+    <data name="MonitoringCompletedProperty" xml:space="preserve">
+        <value>Si la actividad se realizó (true por defecto).</value>
+    </data>
+    <data name="MonitoringRecordAuthorProperty" xml:space="preserve">
+        <value>Usuario de IAM que lo registró (del token).</value>
     </data>
 </root>

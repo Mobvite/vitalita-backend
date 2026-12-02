@@ -34,4 +34,15 @@ public static class Messages
     public const string DiastolicRequired = "Blood pressure needs the diastolic value.";
     public const string InstantInFuture = "The date and time cannot be in the future.";
     public const string ScheduleTimesLimit = "Add 1 to 12 schedule times in HH:mm format.";
+    public const string ScheduledTimeFormat = "The scheduled time must be HH:mm (00:00 to 23:59).";
+    public const string MedicationOfOlderAdultNotFound = "The medication does not exist for this older adult.";
+    public const string DuplicateDose = "This dose is already registered for that medication, time and day.";
+    public const string AppointmentStatusTransitionNotAllowed =
+        "A completed or cancelled appointment cannot change its status.";
+    public const string ExamStatusTransitionNotAllowed = "A completed exam cannot go back to a pending status.";
+    public const string ResultSummaryRequired = "A completed exam needs the result summary.";
+    public const string MedicalExamNotFound = "The medical exam was not found.";
+    public const string InvalidExamCategory = "The category must be Laboratory, MedicalImaging or Report.";
+    public const string InvalidCareActivityType =
+        "The activity type must be Observation, Medication, Feeding, Symptom or Therapy.";
 }

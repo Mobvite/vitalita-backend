@@ -73,6 +73,58 @@ namespace Vitalita.API.Shared.Infrastructure.Persistence.EFC.Migrations
                     b.ToTable("users");
                 });
 
+            modelBuilder.Entity("Vitalita.API.Monitoring.Domain.Model.Aggregates.CareActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ActivityType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("activity_type");
+
+                    b.Property<bool>("Completed")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("completed");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("OlderAdultId")
+                        .HasColumnType("int")
+                        .HasColumnName("older_adult_id");
+
+                    b.Property<DateTime>("PerformedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("performed_at");
+
+                    b.Property<int>("RecordedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("recorded_by_user_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_care_activities");
+
+                    b.HasIndex("OlderAdultId")
+                        .HasDatabaseName("ix_care_activities_older_adult_id");
+
+                    b.ToTable("care_activities");
+                });
+
             modelBuilder.Entity("Vitalita.API.Monitoring.Domain.Model.Aggregates.DailyReport", b =>
                 {
                     b.Property<int>("Id")
@@ -125,6 +177,130 @@ namespace Vitalita.API.Shared.Infrastructure.Persistence.EFC.Migrations
                         .HasDatabaseName("ix_daily_reports_older_adult_id");
 
                     b.ToTable("daily_reports");
+                });
+
+            modelBuilder.Entity("Vitalita.API.Monitoring.Domain.Model.Aggregates.MedicalAppointment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DoctorName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("doctor_name");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)")
+                        .HasColumnName("location");
+
+                    b.Property<string>("Observations")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("observations");
+
+                    b.Property<int>("OlderAdultId")
+                        .HasColumnType("int")
+                        .HasColumnName("older_adult_id");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("result");
+
+                    b.Property<DateTime>("ScheduledAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("scheduled_at");
+
+                    b.Property<string>("Specialty")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("specialty");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medical_appointments");
+
+                    b.HasIndex("OlderAdultId")
+                        .HasDatabaseName("ix_medical_appointments_older_adult_id");
+
+                    b.ToTable("medical_appointments");
+                });
+
+            modelBuilder.Entity("Vitalita.API.Monitoring.Domain.Model.Aggregates.MedicalExam", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("category");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ExamType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("exam_type");
+
+                    b.Property<int>("OlderAdultId")
+                        .HasColumnType("int")
+                        .HasColumnName("older_adult_id");
+
+                    b.Property<DateTime>("PerformedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("performed_at");
+
+                    b.Property<string>("ResultSummary")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("result_summary");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medical_exams");
+
+                    b.HasIndex("OlderAdultId")
+                        .HasDatabaseName("ix_medical_exams_older_adult_id");
+
+                    b.ToTable("medical_exams");
                 });
 
             modelBuilder.Entity("Vitalita.API.Monitoring.Domain.Model.Aggregates.Medication", b =>
@@ -186,6 +362,67 @@ namespace Vitalita.API.Shared.Infrastructure.Persistence.EFC.Migrations
                         .HasDatabaseName("ix_medications_older_adult_id");
 
                     b.ToTable("medications");
+                });
+
+            modelBuilder.Entity("Vitalita.API.Monitoring.Domain.Model.Aggregates.MedicationAdministration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AdministeredAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("administered_at");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DosageGiven")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("dosage_given");
+
+                    b.Property<int>("MedicationId")
+                        .HasColumnType("int")
+                        .HasColumnName("medication_id");
+
+                    b.Property<int>("OlderAdultId")
+                        .HasColumnType("int")
+                        .HasColumnName("older_adult_id");
+
+                    b.Property<int>("RecordedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("recorded_by_user_id");
+
+                    b.Property<string>("ScheduledTime")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)")
+                        .HasColumnName("scheduled_time");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medication_administrations");
+
+                    b.HasIndex("OlderAdultId")
+                        .HasDatabaseName("ix_medication_administrations_older_adult_id");
+
+                    b.HasIndex("MedicationId", "ScheduledTime")
+                        .HasDatabaseName("ix_medication_administrations_medication_id_scheduled_time");
+
+                    b.ToTable("medication_administrations");
                 });
 
             modelBuilder.Entity("Vitalita.API.Monitoring.Domain.Model.Aggregates.VitalSign", b =>

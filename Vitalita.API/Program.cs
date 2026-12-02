@@ -250,6 +250,18 @@ try
     builder.Services.AddScoped<IVitalSignQueryService, VitalSignQueryService>();
     builder.Services.AddScoped<IMedicationCommandService, MedicationCommandService>();
     builder.Services.AddScoped<IMedicationQueryService, MedicationQueryService>();
+    builder.Services.AddScoped<IMedicationAdministrationRepository, MedicationAdministrationRepository>();
+    builder.Services.AddScoped<IMedicalAppointmentRepository, MedicalAppointmentRepository>();
+    builder.Services.AddScoped<IMedicalExamRepository, MedicalExamRepository>();
+    builder.Services.AddScoped<ICareActivityRepository, CareActivityRepository>();
+    builder.Services.AddScoped<IMedicationAdministrationCommandService, MedicationAdministrationCommandService>();
+    builder.Services.AddScoped<IMedicationAdministrationQueryService, MedicationAdministrationQueryService>();
+    builder.Services.AddScoped<IMedicalAppointmentCommandService, MedicalAppointmentCommandService>();
+    builder.Services.AddScoped<IMedicalAppointmentQueryService, MedicalAppointmentQueryService>();
+    builder.Services.AddScoped<IMedicalExamCommandService, MedicalExamCommandService>();
+    builder.Services.AddScoped<IMedicalExamQueryService, MedicalExamQueryService>();
+    builder.Services.AddScoped<ICareActivityCommandService, CareActivityCommandService>();
+    builder.Services.AddScoped<ICareActivityQueryService, CareActivityQueryService>();
 
     // Subscriptions bounded context (plans, subscriptions and Culqi payments).
     builder.Services.AddSubscriptionsContext(builder.Configuration);

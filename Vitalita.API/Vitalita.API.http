@@ -367,6 +367,183 @@ GET {{host}}/api/v1/medications?olderAdultId={{olderAdult.response.body.id}}&act
 Accept: application/json
 Authorization: Bearer {{signIn.response.body.token}}
 
+### Monitoring: record a dose of the medication (medicationId of the same older adult; recordedByUserId from the
+### token). The same medication, scheduledTime and Peru day again returns 409
+# @name administration
+POST {{host}}/api/v1/medication-administrations
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "medicationId": {{medication.response.body.id}},
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "scheduledTime": "08:00",
+  "administeredAt": "2026-11-11T13:10:00Z",
+  "dosageGiven": "850 mg",
+  "status": "Administered"
+}
+
+### Monitoring: doses of an older adult (?medicationId= filters by medication)
+GET {{host}}/api/v1/medication-administrations?olderAdultId={{olderAdult.response.body.id}}&medicationId={{medication.response.body.id}}
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Monitoring: mark the dose as skipped (olderAdultId and medicationId cannot change: 409)
+PUT {{host}}/api/v1/medication-administrations/{{administration.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "medicationId": {{medication.response.body.id}},
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "scheduledTime": "08:00",
+  "administeredAt": "2026-11-11T13:10:00Z",
+  "dosageGiven": "",
+  "status": "Skipped"
+}
+
+### Monitoring: register a medical appointment (scheduledAt can be past or future)
+# @name appointment
+POST {{host}}/api/v1/medical-appointments
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "specialty": "Cardiología",
+  "doctorName": "Dr. Carlos Mendoza",
+  "location": "Clínica San Felipe",
+  "scheduledAt": "2026-12-19T15:30:00Z",
+  "status": "Scheduled",
+  "result": "",
+  "observations": ""
+}
+
+### Monitoring: appointments of an older adult (?status=Scheduled|Completed|Cancelled)
+GET {{host}}/api/v1/medical-appointments?olderAdultId={{olderAdult.response.body.id}}&status=Scheduled
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Monitoring: register the outcome (status Completed). Completed and Cancelled are final: changing them returns 409
+PUT {{host}}/api/v1/medical-appointments/{{appointment.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "specialty": "Cardiología",
+  "doctorName": "Dr. Carlos Mendoza",
+  "location": "Clínica San Felipe",
+  "scheduledAt": "2026-12-19T15:30:00Z",
+  "status": "Completed",
+  "result": "Presión controlada. Mantener tratamiento.",
+  "observations": "Control en tres meses."
+}
+
+### Monitoring: register a requested exam (performedAt can be in the future)
+# @name exam
+POST {{host}}/api/v1/medical-exams
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "examType": "Perfil lipídico",
+  "category": "Laboratory",
+  "performedAt": "2026-12-20T13:00:00Z",
+  "resultSummary": "",
+  "status": "Requested"
+}
+
+### Monitoring: exams of an older adult (?category= and ?status= filter the list)
+GET {{host}}/api/v1/medical-exams?olderAdultId={{olderAdult.response.body.id}}&category=Laboratory
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Monitoring: register the result (Completed needs resultSummary: 400; a completed exam cannot go back: 409)
+PUT {{host}}/api/v1/medical-exams/{{exam.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "examType": "Perfil lipídico",
+  "category": "Laboratory",
+  "performedAt": "2026-12-20T13:00:00Z",
+  "resultSummary": "Colesterol LDL ligeramente elevado.",
+  "status": "Completed"
+}
+
+### Monitoring: record a care activity (recordedByUserId from the token; performedAt cannot be in the future)
+# @name careActivity
+POST {{host}}/api/v1/care-activities
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "activityType": "Therapy",
+  "description": "Caminata de 20 minutos en el parque con apoyo del andador.",
+  "performedAt": "2026-11-11T15:00:00Z",
+  "completed": true
+}
+
+### Monitoring: care activities of an older adult (?activityType= filters by category)
+GET {{host}}/api/v1/care-activities?olderAdultId={{olderAdult.response.body.id}}&activityType=Therapy
+Accept: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+### Monitoring: replace a care activity (the author is kept)
+PUT {{host}}/api/v1/care-activities/{{careActivity.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{signIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "activityType": "Therapy",
+  "description": "Caminata de 30 minutos en el parque con apoyo del andador.",
+  "performedAt": "2026-11-11T15:00:00Z",
+  "completed": true
+}
+
+### Monitoring: a caregiver that is not in charge of the older adult (sign up once; 409 if it already exists)
+POST {{host}}/api/v1/authentication/sign-up
+Content-Type: application/json
+
+{
+  "email": "otra.cuidadora@vitalita.pe",
+  "password": "Vitalita123",
+  "role": "Caregiver"
+}
+
+### Monitoring: sign in as that caregiver
+# @name outsiderSignIn
+POST {{host}}/api/v1/authentication/sign-in
+Content-Type: application/json
+
+{
+  "email": "otra.cuidadora@vitalita.pe",
+  "password": "Vitalita123"
+}
+
+### Monitoring: 403 for a caregiver that is not in charge (the same for every Monitoring resource)
+GET {{host}}/api/v1/medical-appointments?olderAdultId={{olderAdult.response.body.id}}
+Accept: application/json
+Accept-Language: es
+Authorization: Bearer {{outsiderSignIn.response.body.token}}
+
+### Monitoring: 403 when that caregiver tries to write a record
+POST {{host}}/api/v1/care-activities
+Content-Type: application/json
+Authorization: Bearer {{outsiderSignIn.response.body.token}}
+
+{
+  "olderAdultId": {{olderAdult.response.body.id}},
+  "activityType": "Observation",
+  "description": "Intento de escritura sin estar a cargo.",
+  "performedAt": "2026-11-11T15:00:00Z"
+}
+
 ### ---------------------------------------------------------------------------------------------------------------
 ### Subscriptions. The requests below use the caregiver signed in with "signIn".
 ### Without Culqi:SecretKey the gateway is simulated: tokens with 4000000000000002 are rejected, the rest approved.

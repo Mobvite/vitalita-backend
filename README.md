@@ -105,6 +105,7 @@ by earlier runs. Data accumulates in `vitalita_test`; drop and recreate the data
 | `IamEndpointsTests` | `POST /authentication/sign-up`, `POST /authentication/sign-in`, `GET /authentication/me`, `POST /authentication/refresh`, `GET /users` (admin list, anonymous `?email=` lookup), `GET /users/{id}`, `POST /users`, `PUT /users/{id}`, `DELETE /users/{id}` (soft delete) |
 | `ProfilesEndpointsTests` | `POST`/`GET /caregiver-profiles` (`?userId=`, admin list, `/{id}`), `POST`/`PUT`/`GET /older-adults` (`?caregiverId=`, `?id=` batch, `/{id}`), `POST /family-access`, `GET /family-access?invitationCode=` (public), `GET /family-access?familyMemberId=&status=`, `PUT /family-access/{id}` (acceptance), `POST`/`GET /family-member-profiles` (`?id=`) |
 | `MonitoringEndpointsTests` | `POST`/`PUT`/`GET /daily-reports` (`?olderAdultId=`, `/{id}`), `POST`/`GET /vital-signs` (`?olderAdultId=`, `/{id}`), `POST`/`PUT`/`GET /medications` (`?olderAdultId=&active=`, admin list) |
+| `MonitoringRecordsEndpointsTests` | `POST`/`PUT`/`GET /medication-administrations` (`?olderAdultId=&medicationId=`, duplicated dose), `/medical-appointments` (`?status=`, final statuses), `/medical-exams` (`?category=&status=`, result required), `/care-activities` (`?activityType=`, author from the token), family read-only and 403 for others |
 | `LocalizationTests` | `Accept-Language: en`/`es` on `POST /authentication/sign-up` (validation), `GET /daily-reports` (business 403) and `GET /authentication/me` (framework 401) |
 
 Each test checks the status code, the key JSON fields and, for errors, the `application/problem+json` content type and
@@ -213,11 +214,15 @@ Full flow against a running API (needs `curl` and `jq`):
 
 ## Monitoring
 
-Endpoints: `/api/v1/daily-reports`, `/api/v1/vital-signs` and `/api/v1/medications`. Each one has `GET` (list),
-`GET /{id}`, `POST` and `PUT /{id}`; there is no `DELETE` (a medication is deactivated with `active: false`).
+Endpoints: `/api/v1/daily-reports`, `/api/v1/vital-signs`, `/api/v1/medications`,
+`/api/v1/medication-administrations`, `/api/v1/medical-appointments`, `/api/v1/medical-exams` and
+`/api/v1/care-activities`. Each one has `GET` (list), `GET /{id}`, `POST` and `PUT /{id}`; there is no `DELETE`
+(changes of state are sent with `PUT`: a medication is deactivated with `active: false`, an appointment is cancelled
+with `status: Cancelled`).
 
-- Every endpoint needs a token. Lists are filtered with `?olderAdultId=` (plus `?active=` for medications); without
-  a filter they are for administrators only.
+- Every endpoint needs a token. Lists are filtered with `?olderAdultId=`, plus optional filters: `?active=`
+  (medications), `?medicationId=` (administrations), `?status=` (appointments), `?category=` and `?status=` (exams),
+  `?activityType=` (care activities). Without `olderAdultId` they are for administrators only.
 - Ownership through the Profiles ACL (`IProfilesContextFacade`): reads need the caregiver in charge or a family member
   with an `Active` access; writes need the caregiver in charge; `Admin` can do everything. An older adult the
   requester cannot access, or that does not exist, returns `403` (never `404`).
@@ -226,6 +231,13 @@ Endpoints: `/api/v1/daily-reports`, `/api/v1/vital-signs` and `/api/v1/medicatio
 - Vital sign ranges (same as the frontend): HeartRate 20-250 bpm, BloodPressure 50-260 / 30-160 mmHg (systolic
   greater than diastolic, diastolic in `secondaryValue`), OxygenSaturation 50-100 %, Temperature 30-45 °C, Glucose
   20-600 mg/dL. The unit is derived from the type.
+- Medication administrations: the medication must belong to the same older adult (400) and the same dose (same
+  medication, `scheduledTime` and Peru calendar day) cannot be registered twice (409).
+- Appointments: `Scheduled` → `Completed` or `Cancelled`; both are final (409), but the result can be corrected.
+  Exams: `Completed` needs `resultSummary` (400) and cannot go back to pending (409); a requested exam can have a
+  future `performedAt`.
+- `recordedByUserId` of administrations and care activities comes from the token; extra fields sent by the frontend
+  (`id`, `recordedByUserId`) are ignored.
 - Known limitation: records can still be added to an older adult with status `Archived` (the Profiles ACL does not
   expose the status yet).
 

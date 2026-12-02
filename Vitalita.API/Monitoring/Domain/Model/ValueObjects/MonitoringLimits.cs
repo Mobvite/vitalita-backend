@@ -26,6 +26,30 @@ public static class MonitoringLimits
     /// <summary>A wall-clock time <c>HH:mm</c> from 00:00 to 23:59 (same rule as the frontend).</summary>
     public const string ScheduleTimePattern = @"^([01]\d|2[0-3]):[0-5]\d$";
 
+    /// <summary>Maximum length of an appointment specialty.</summary>
+    public const int SpecialtyMaxLength = 100;
+
+    /// <summary>Maximum length of a doctor name.</summary>
+    public const int DoctorNameMaxLength = 100;
+
+    /// <summary>Maximum length of an appointment location.</summary>
+    public const int LocationMaxLength = 150;
+
+    /// <summary>Maximum length of an appointment result and of an exam result summary.</summary>
+    public const int ResultMaxLength = 1000;
+
+    /// <summary>Maximum length of an exam type (its name).</summary>
+    public const int ExamTypeMaxLength = 100;
+
+    /// <summary>Minimum length of a care activity description (same rule as the frontend).</summary>
+    public const int DescriptionMinLength = 3;
+
+    /// <summary>Maximum length of a care activity description.</summary>
+    public const int DescriptionMaxLength = 1000;
+
+    /// <summary>Length of a wall-clock time <c>HH:mm</c>.</summary>
+    public const int TimeLength = 5;
+
     /// <summary>Maximum length of the unit column.</summary>
     public const int UnitMaxLength = 10;
 

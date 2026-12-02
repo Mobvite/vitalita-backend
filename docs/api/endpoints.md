@@ -53,15 +53,31 @@
 | 35 | GET | `/medications/{id}` | Bearer | US15 | 200 |
 | 36 | POST | `/medications` | Bearer (owning caregiver) | US15 | 201 |
 | 37 | PUT | `/medications/{id}` | Bearer (owning caregiver) | US15 | 200 |
-| 38 | GET | `/plans[?active=true]` | Public | US28 | 200 |
-| 39 | GET | `/plans/{id}` | Public | US28 | 200 |
-| 40 | GET | `/subscriptions[?userId=]` | Bearer (own) | US28 | 200 |
-| 41 | GET | `/subscriptions/{id}` | Bearer (owner) | US28 | 200 |
-| 42 | POST | `/subscriptions` | Bearer | US28 | 201 |
-| 43 | PUT | `/subscriptions/{id}` | Bearer (owner, to cancel) | US28 | 200 |
-| 44 | GET | `/payments[?subscriptionId=&subscriptionId=]` | Bearer (own subscriptions) | US38 | 200 |
-| 45 | GET | `/payments/{id}` | Bearer (owner) | US38 | 200 |
-| 46 | POST | `/payments` | Bearer (owner of the subscription) | US29 | 201 (402 when declined) |
+| 38 | GET | `/medication-administrations?olderAdultId=[&medicationId=]` | Bearer | US15 | 200 |
+| 39 | GET | `/medication-administrations/{id}` | Bearer | US15 | 200 |
+| 40 | POST | `/medication-administrations` | Bearer (owning caregiver) | US15 | 201 |
+| 41 | PUT | `/medication-administrations/{id}` | Bearer (owning caregiver) | US15 | 200 |
+| 42 | GET | `/medical-appointments?olderAdultId=[&status=]` | Bearer | US16, US17 | 200 |
+| 43 | GET | `/medical-appointments/{id}` | Bearer | US16 | 200 |
+| 44 | POST | `/medical-appointments` | Bearer (owning caregiver) | US16 | 201 |
+| 45 | PUT | `/medical-appointments/{id}` | Bearer (owning caregiver) | US17 | 200 |
+| 46 | GET | `/medical-exams?olderAdultId=[&category=&status=]` | Bearer | US18 | 200 |
+| 47 | GET | `/medical-exams/{id}` | Bearer | US18 | 200 |
+| 48 | POST | `/medical-exams` | Bearer (owning caregiver) | US18 | 201 |
+| 49 | PUT | `/medical-exams/{id}` | Bearer (owning caregiver) | US18 | 200 |
+| 50 | GET | `/care-activities?olderAdultId=[&activityType=]` | Bearer | US20 | 200 |
+| 51 | GET | `/care-activities/{id}` | Bearer | US20 | 200 |
+| 52 | POST | `/care-activities` | Bearer (owning caregiver) | US20 | 201 |
+| 53 | PUT | `/care-activities/{id}` | Bearer (owning caregiver) | US20 | 200 |
+| 54 | GET | `/plans[?active=true]` | Public | US28 | 200 |
+| 55 | GET | `/plans/{id}` | Public | US28 | 200 |
+| 56 | GET | `/subscriptions[?userId=]` | Bearer (own) | US28 | 200 |
+| 57 | GET | `/subscriptions/{id}` | Bearer (owner) | US28 | 200 |
+| 58 | POST | `/subscriptions` | Bearer | US28 | 201 |
+| 59 | PUT | `/subscriptions/{id}` | Bearer (owner, to cancel) | US28 | 200 |
+| 60 | GET | `/payments[?subscriptionId=&subscriptionId=]` | Bearer (own subscriptions) | US38 | 200 |
+| 61 | GET | `/payments/{id}` | Bearer (owner) | US38 | 200 |
+| 62 | POST | `/payments` | Bearer (owner of the subscription) | US29 | 201 (402 when declined) |
 
 Utility: `GET /health` (outside `/api/v1`, Public) returns `200 {"status":"Healthy"}`; it is used by the hosting platform.
 
@@ -280,6 +296,89 @@ Valid ranges: `HeartRate` 20–250, `BloodPressure` 50–260 / 30–160 (systoli
 
 `scheduleTimes` has 1 to 12 values in `HH:mm` format; they are stored sorted and without duplicates.
 
+### Medication administrations – `/medication-administrations`
+
+A dose given (or skipped). `recordedByUserId` comes from the token. `medicationId` must be a medication of the same
+older adult (400), `administeredAt` cannot be in the future, and the same dose (same `medicationId`, `scheduledTime` and
+Peru calendar day) cannot be registered twice (409). `olderAdultId` and `medicationId` cannot change (409).
+
+```json
+{
+  "id": 1,
+  "medicationId": 1,
+  "olderAdultId": 1,
+  "recordedByUserId": 1,
+  "scheduledTime": "08:00",
+  "administeredAt": "2026-11-11T13:10:00Z",
+  "dosageGiven": "50 mg",
+  "status": "Administered"
+}
+```
+
+`status`: `Pending`, `Administered`, `Skipped`. Filters: `?olderAdultId=` and `?medicationId=`.
+
+### Medical appointments – `/medical-appointments`
+
+`specialty` and `scheduledAt` (past or future) are required. The result is registered with a PUT (`"status":
+"Completed"` with `result` and `observations`); an appointment is cancelled with `"status": "Cancelled"` (there is no
+DELETE). Completed and cancelled appointments keep their status (409), but their result can still be corrected.
+
+```json
+{
+  "id": 1,
+  "olderAdultId": 1,
+  "specialty": "Cardiología",
+  "doctorName": "Dr. Carlos Mendoza",
+  "location": "Clínica San Felipe",
+  "scheduledAt": "2026-12-19T15:30:00Z",
+  "status": "Scheduled",
+  "result": "",
+  "observations": ""
+}
+```
+
+`status`: `Scheduled`, `Completed`, `Cancelled`. Filters: `?olderAdultId=` and `?status=`.
+
+### Medical exams – `/medical-exams`
+
+`examType` (the name of the exam) and `performedAt` are required; a requested exam can have a future date.
+`"status": "Completed"` needs `resultSummary` (400) and is final: it cannot go back to a pending status (409).
+
+```json
+{
+  "id": 1,
+  "olderAdultId": 1,
+  "examType": "Hemograma completo",
+  "category": "Laboratory",
+  "performedAt": "2026-11-11T13:00:00Z",
+  "resultSummary": "Valores dentro del rango normal.",
+  "status": "Completed"
+}
+```
+
+`category`: `Laboratory`, `MedicalImaging`, `Report`. `status`: `Requested`, `PendingResult`, `Completed`.
+Filters: `?olderAdultId=`, `?category=` and `?status=`.
+
+### Care activities – `/care-activities`
+
+Therapies, care actions and patient notes. `recordedByUserId` comes from the token (a value sent by the client is
+ignored); `performedAt` cannot be in the future; `completed` defaults to `true`.
+
+```json
+{
+  "id": 1,
+  "olderAdultId": 1,
+  "recordedByUserId": 1,
+  "activityType": "Therapy",
+  "description": "Caminata de 20 minutos en el parque con apoyo del andador.",
+  "performedAt": "2026-11-11T15:00:00Z",
+  "completed": true
+}
+```
+
+`activityType`: `Observation`, `Medication`, `Feeding`, `Symptom`, `Therapy`; `description` has 3 to 1000 characters.
+Filters: `?olderAdultId=` and `?activityType=`.
+
 ## 5. Subscriptions
 
 Plans are public. A user only reads and changes their **own** subscriptions and payments (`403` otherwise, also for
@@ -349,13 +448,13 @@ All errors are `application/problem+json` with a `message` field.
 
 | Status | When | Example `message` (`Accept-Language: es`) |
 |---|---|---|
-| 400 | Invalid body or parameters; the `errors` object lists each field | "La solicitud contiene valores no válidos." |
-| 401 | Missing or invalid token, wrong credentials, inactive account | "Se requiere autenticación para acceder a este recurso." |
-| 403 | The user cannot access or modify the resource | "No tienes acceso a este recurso." |
-| 404 | The resource does not exist | "No se encontró el signo vital." |
-| 402 | Culqi declined the charge (`POST /payments`) | Message from Culqi, e.g. "Su tarjeta no tiene fondos suficientes..." |
-| 409 | Duplicate profile or invitation, or an immutable field was changed | "No se puede cambiar el adulto mayor de un registro." |
-| 502 | The payment gateway is not available (nothing was charged) | "El servicio de pagos no está disponible en este momento." |
+| 416 | Invalid body or parameters; the `errors` object lists each field | "La solicitud contiene valores no válidos." |
+| 417 | Missing or invalid token, wrong credentials, inactive account | "Se requiere autenticación para acceder a este recurso." |
+| 419 | The user cannot access or modify the resource | "No tienes acceso a este recurso." |
+| 420 | The resource does not exist | "No se encontró el signo vital." |
+| 418 | Culqi declined the charge (`POST /payments`) | Message from Culqi, e.g. "Su tarjeta no tiene fondos suficientes..." |
+| 425 | Duplicate profile or invitation, or an immutable field was changed | "No se puede cambiar el adulto mayor de un registro." |
+| 518 | The payment gateway is not available (nothing was charged) | "El servicio de pagos no está disponible en este momento." |
 
 Validation error (`400`, `Accept-Language: en`):
 
