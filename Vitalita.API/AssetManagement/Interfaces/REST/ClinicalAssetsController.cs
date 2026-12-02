@@ -27,7 +27,7 @@ namespace Vitalita.API.AssetManagement.Interfaces.REST;
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]
-[Tags("Clinical assets")]
+[Tags("Clinical Assets")]
 public class ClinicalAssetsController(
     IClinicalAssetCommandService commandService,
     IClinicalAssetQueryService queryService,
